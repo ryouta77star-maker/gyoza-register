@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="餃子レジ">
+<meta name="theme-color" content="#f4f7f2">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>カブ餃子 販売カウンター</title>
+<style>
+/* Layout: one-screen landscape register — slim status bar, order/change left, tenkey right, all sized from the screen height. Totals and log live on a second view. Portrait/phone falls back to a scrolling stack. */
+:root{
+  --bg:#f4f7f2; --surface:#ffffff; --ink:#1d2a21; --muted:#5d6b61; --line:#d9e2d6;
+  --leaf:#2f7a3c; --leaf-ink:#ffffff; --leaf-soft:#e3efe2; --crust:#c4842a; --warn:#b4432f; --key:#eef2ec; --gift:#4f63a8;
+  --f-body:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  --f-num:ui-monospace,"SF Mono",Menlo,monospace;
+  --gap:clamp(6px,1.4vh,12px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121914; --surface:#1b241e; --ink:#e7efe8; --muted:#9aa89e; --line:#2c3a30;
+  --leaf:#5fb36b; --leaf-ink:#0e1610; --leaf-soft:#22352a; --crust:#e0a24b; --warn:#ef7d68; --key:#243028; --gift:#8fa1e3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121914; --surface:#1b241e; --ink:#e7efe8; --muted:#9aa89e; --line:#2c3a30;
+  --leaf:#5fb36b; --leaf-ink:#0e1610; --leaf-soft:#22352a; --crust:#e0a24b; --warn:#ef7d68; --key:#243028; --gift:#8fa1e3; color-scheme:dark}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;-webkit-user-select:none;user-select:none}
+.app{height:100%;display:flex;flex-direction:column;gap:var(--gap);
+  padding-top:max(var(--gap),env(safe-area-inset-top,0px));padding-bottom:max(var(--gap),env(safe-area-inset-bottom,0px));
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
+  box-sizing:border-box;max-width:1400px;margin:0 auto}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.lbl{font-size:.72rem;color:var(--muted);letter-spacing:.06em}
+h2{font-size:.95rem;margin:0 0 8px;font-weight:700}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:var(--f-body)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--crust);outline-offset:2px}
+button:active{transform:scale(.97)}
+
+/* status bar */
+.strip{flex:0 0 auto;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.stockbox{flex:1 1 260px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.stockline{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;font-size:.85rem}
+.stockline b{font-size:1.5rem;line-height:1}
+.stockline small{color:var(--muted)}
+#phase{color:var(--muted);font-size:.78rem}
+#phase.spare{color:var(--crust);font-weight:700}
+.stock{position:relative;height:6px;background:var(--line);border-radius:3px}
+.stock i{display:block;height:100%;width:0;background:var(--leaf);border-radius:3px;transition:width .3s}
+.stock.spare i{background:var(--crust)}
+.stock .mark{position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.kpi{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.kpi b{font-size:1.1rem}
+.viewbtn{border:1.5px solid var(--line);background:var(--key);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.status{font-size:.7rem;color:var(--muted)}
+.status.bad{color:var(--warn)}
+
+/* register (fills the rest of the screen) */
+.reg{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1.05fr;gap:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:var(--gap);display:flex;flex-direction:column;gap:var(--gap);min-width:0;min-height:0}
+.qrow{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:6px;height:clamp(40px,9vh,64px)}
+.qrow button,.sq{border:1.5px solid var(--line);background:var(--key);color:var(--ink);border-radius:10px;font-weight:900;font-size:clamp(1.1rem,4.2vh,1.5rem);cursor:pointer}
+.qrow button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.stepper{display:grid;grid-template-columns:1fr 1.1fr 1fr;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper .sq{border:0;border-radius:0;height:100%}
+.stepper output{display:flex;align-items:center;justify-content:center;font-size:clamp(1rem,4vh,1.4rem);border-inline:1.5px solid var(--line);background:var(--surface)}
+.stepper.on output{background:var(--leaf);color:var(--leaf-ink)}
+.sumrow{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}
+.sumrow b{text-align:right}
+.sumrow .t{font-size:clamp(1.4rem,6.5vh,2.6rem);line-height:1}
+.sumrow .r{font-size:clamp(1rem,4vh,1.4rem)}
+.change{flex:1 1 auto;min-height:82px;background:var(--leaf-soft);border-radius:12px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden}
+.change.wait{background:transparent;border:1.5px dashed var(--line)}
+.change.short{background:transparent;border:1.5px dashed var(--warn)}
+.change .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.change .top b{font-size:clamp(1.7rem,8vh,3rem);line-height:1}
+.change.short .top b,.change.short .top span{color:var(--warn)}
+.change.wait .top b{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font-size:.82rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.actions{flex:0 0 auto;display:grid;grid-template-columns:1fr;gap:6px;height:clamp(40px,9vh,64px)}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:6px;font-weight:700;font-size:.82rem;cursor:pointer}
+.ghost:disabled{opacity:.4;cursor:default}
+.confirm-btn{border:0;border-radius:12px;background:var(--leaf);color:var(--leaf-ink);font-weight:900;font-size:clamp(1rem,4vh,1.3rem);cursor:pointer}
+.confirm-btn:disabled{opacity:.3;cursor:default}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);font-weight:900;padding:10px 18px;border-radius:999px;font-size:1rem;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;white-space:nowrap}
+.toast.show{opacity:.95}
+
+/* mode */
+.modes{flex:0 0 auto;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;height:clamp(32px,7.5vh,46px)}
+.modes button{border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;font-weight:700;font-size:clamp(.8rem,3vh,.95rem);cursor:pointer;line-height:1.1}
+.modes button small{display:block;font-weight:500;font-size:.72em}
+.modes [data-m="sale"][aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.modes [data-m="prize"][aria-pressed="true"]{background:var(--crust);border-color:var(--crust);color:#fff}
+.modes [data-m="gift"][aria-pressed="true"]{background:var(--gift);border-color:var(--gift);color:#fff}
+.change.free{background:transparent;border:1.5px solid var(--line)}
+.change.free .top b{color:var(--ink)}
+.padcard.off .pad button:not(.padok){opacity:.3;pointer-events:none}
+.padcard.off .display{opacity:.3}
+.tag{font-size:.72rem;font-weight:700;border-radius:4px;padding:0 5px;margin-right:4px;color:#fff}
+.tag.prize{background:var(--crust)} .tag.gift{background:var(--gift)}
+.kpi .mini{font-size:.82rem;font-weight:700}
+
+/* tenkey */
+.display{flex:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:2px 12px}
+.display b{font-size:clamp(1.5rem,7vh,2.4rem);line-height:1.2}
+.display b.zero{color:var(--muted)}
+.pad{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:6px}
+.pad button{min-height:0;border:1.5px solid var(--line);background:var(--key);color:var(--ink);border-radius:10px;font-family:var(--f-num);font-size:clamp(1.1rem,5vh,1.7rem);cursor:pointer}
+.pad .fn{font-family:var(--f-body);font-weight:700;font-size:.95rem;color:var(--muted)}
+.pad .bill{font-family:var(--f-body);font-weight:700;font-size:.85rem;background:transparent;border-style:dashed}
+.pad .exact{grid-column:4;grid-row:3;background:var(--crust);border-color:var(--crust);color:#fff;font-family:var(--f-body);font-weight:900;font-size:clamp(.95rem,3.6vh,1.15rem);line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pad .padok{grid-column:4;grid-row:4 / span 2;background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink);font-family:var(--f-body);font-weight:900;font-size:clamp(1.1rem,4.5vh,1.5rem)}
+.pad .padok:disabled{opacity:.3;cursor:default}
+.pad .exact span{font-family:var(--f-num);font-weight:500;opacity:.9}
+
+/* records view */
+.lower{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--gap);align-content:start}
+.side-col{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;box-sizing:border-box}
+.chart{display:flex;flex-direction:column;gap:6px}
+.hr{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.85rem}
+.hr .t{color:var(--muted)}
+.hr .b{height:16px;background:var(--crust);border-radius:3px;min-width:2px}
+.hr .v{text-align:right;white-space:nowrap}
+.hr .v small{color:var(--muted);margin-left:6px}
+.empty{color:var(--muted);font-size:.85rem}
+.timeline{display:flex;flex-direction:column;gap:10px}
+.grp h3{margin:0 0 2px;font-size:.85rem;display:flex;justify-content:space-between;gap:8px;background:var(--bg);padding:4px 8px;border-radius:6px}
+.grp h3 span{color:var(--muted);font-weight:500}
+.ent{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.88rem}
+.ent.pend{color:var(--muted)}
+.ent .tm{font-weight:500}
+.ent .d{color:var(--muted);font-size:.75rem;display:block}
+.ent button{background:none;border:0;color:var(--warn);font-weight:700;font-size:.8rem;cursor:pointer;padding:4px 6px}
+.cash{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;font-size:.9rem;align-items:center}
+.cash input{box-sizing:border-box;width:6.5em;max-width:100%;font:500 1rem var(--f-num);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;-webkit-user-select:text;user-select:text}
+.cash > *{min-width:0}
+.cash .num{text-align:right}
+.cash .tot{font-weight:700;border-top:1px solid var(--line);padding-top:6px}
+.wide{width:100%}
+.confirm{display:flex;gap:4px;align-items:center;flex:0 0 auto}
+.note{font-size:.75rem;color:var(--muted);margin:8px 0 0}
+
+/* portrait / narrow: scroll instead of one screen */
+@media (max-width:760px),(orientation:portrait){
+  html,body{height:auto}
+  .app{height:auto}
+  .reg,.lower{grid-template-columns:1fr}
+  .reg{flex:none}
+  .change{min-height:110px;flex:none}
+  .pad{flex:none;grid-template-rows:repeat(5,60px)}
+  .qrow,.actions{height:60px}
+}
+@media (max-width:440px){.qrow{grid-template-columns:repeat(4,1fr);height:auto;grid-auto-rows:54px}.qrow .stepper{grid-column:1 / -1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style>
+</head><body>
+
+<div class="app">
+  <div class="strip">
+    <div class="stockbox">
+      <div class="stockline"><span class="lbl">残り</span><b class="num" id="left">333</b><span>セット</span><small class="num" id="leftSub">（残り1000個）</small><span id="phase">予定300セットまで あと300セット</span></div>
+      <div class="stock" aria-hidden="true"><i id="prog"></i><b class="mark"></b></div>
+    </div>
+    <div class="kpi"><span class="lbl">販売</span><b class="num" id="sets">0セット</b></div>
+    <div class="kpi"><span class="lbl">売上</span><b class="num" id="yen">¥0</b></div>
+    <div class="kpi"><span class="lbl">無料分</span><span class="num mini" id="free">景品0/10・無償提供0</span><span class="status" id="status">接続中…</span></div>
+    <button class="viewbtn" id="viewBtn">集計・記録</button>
+  </div>
+
+  <div class="reg" id="regView">
+    <section class="card" aria-label="ご注文とお釣り">
+      <div class="modes" id="modes">
+        <button data-m="sale" aria-pressed="true">販売<small>300円/セット</small></button>
+        <button data-m="prize" aria-pressed="false">景品チケット<small>無料</small></button>
+        <button data-m="gift" aria-pressed="false">無償提供<small>無料</small></button>
+      </div>
+      <div class="qrow" id="qrow">
+        <button data-q="1" aria-pressed="true">1</button>
+        <button data-q="2" aria-pressed="false">2</button>
+        <button data-q="3" aria-pressed="false">3</button>
+        <button data-q="4" aria-pressed="false">4</button>
+        <div class="stepper" id="stepper">
+          <button class="sq" id="minus" aria-label="1セット減らす">−</button>
+          <output class="num" id="qtyOut">5+</output>
+          <button class="sq" id="plus" aria-label="1セット増やす">＋</button>
+        </div>
+      </div>
+      <div class="sumrow">
+        <span>合計</span><b class="num t" id="total">¥300</b>
+        <span>お預かり</span><b class="num r" id="recvShow">—</b>
+      </div>
+      <div class="change wait" id="changeBox">
+        <div class="top"><span id="chLbl">お釣り</span><b class="num" id="change">—</b></div>
+        <div class="chips" id="chips"><span>右のテンキーでお預かり金額を入力</span></div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="undo" disabled>直前の会計を取消</button>
+      </div>
+    </section>
+
+    <section class="card padcard" id="padCard" aria-label="お預かり入力">
+      <div class="display"><span>お預かり</span><b class="num zero" id="disp">0</b></div>
+      <div class="pad" id="pad">
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="bs" aria-label="1文字消す">⌫</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="fn" data-k="c">クリア</button>
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button class="exact" id="exact">ちょうど<span id="exactYen">¥300</span></button>
+        <button data-k="0">0</button><button data-k="00">00</button><button data-k="000">000</button>
+        <button class="bill" data-b="1000">＋千円</button><button class="bill" data-b="5000">＋五千円</button><button class="bill" data-b="10000">＋一万円</button>
+        <button class="padok" id="confirm" disabled>確定</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="lower" id="recView" hidden>
+    <section class="panel">
+      <h2>販売状況</h2>
+      <div class="lbl" style="margin-bottom:6px">時間帯ごと（販売＋無償）</div>
+      <div class="chart" id="chart"><div class="empty">最初のお会計を確定すると、1時間ごとの販売数がここに並びます。</div></div>
+      <div class="lbl" style="margin:16px 0 6px">お会計ごと（新しい順）</div>
+      <div class="timeline" id="log"><div class="empty">まだ記録はありません。</div></div>
+    </section>
+    <div class="side-col">
+      <section class="panel">
+        <h2>レジ締め（現金チェック）</h2>
+        <div class="cash">
+          <span>釣り銭</span><input id="float" inputmode="numeric" value="35000" aria-label="釣り銭">
+          <span>売上</span><span class="num" id="cSales">¥0</span>
+          <span class="tot">レジにあるはずの金額</span><span class="num tot" id="cExpect">¥35,000</span>
+        </div>
+        <p class="note">締めのときにレジの現金を数えて、この金額と合っているか確認してください。</p>
+      </section>
+      <section class="panel">
+        <h2>データ</h2>
+        <button class="ghost wide" id="csv">CSVを書き出す</button>
+        <p class="note">記録はこのiPadの中だけに保存されます。ネットがなくても動きます。端末ごとに別々に集計されます。</p>
+        <div style="margin-top:12px">
+          <button class="ghost wide" id="resetBtn" style="color:var(--warn);border-color:var(--warn)">全記録をリセット</button>
+          <div id="resetAsk" hidden style="margin-top:8px">
+            <p class="note" style="color:var(--warn);font-weight:700">本当にすべての記録を消しますか？元に戻せません。</p>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button class="ghost" id="resetYes" style="flex:1;background:var(--warn);color:#fff;border-color:var(--warn)">消す</button>
+              <button class="ghost" id="resetNo" style="flex:1">やめる</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function(){
+  const PRICE=300, PER=3, STOCK=1000, PLAN=900;
+  const PLAN_SETS=PLAN/PER;
+  const LKEY="gyoza-sales-local-v1", FKEY="gyoza-float";
+  const DENOMS=[10000,5000,1000,500,100,50,10];
+  const $=id=>document.getElementById(id);
+  const yen=n=>"¥"+n.toLocaleString("ja-JP");
+  const toInt=s=>parseInt(String(s).replace(/[^\d]/g,""))||0;
+  const hhmm=ts=>{const d=new Date(ts);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
+
+  let remote=new Map(), local=loadLocal(), lastMine=null, col=null, confirmId=null;
+  let qty=1, entry="", mode="sale", prizeUsed=0;   // entry = digits typed on the tenkey
+  const PRIZE_CAP=10, TYPE={sale:"販売",prize:"景品",gift:"無償提供"};
+  const typ=r=>r.type||"sale";
+
+  function loadLocal(){try{return new Map(Object.entries(JSON.parse(localStorage.getItem(LKEY)||"{}")))}catch(e){return new Map()}}
+  function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(Object.fromEntries(local)))}catch(e){}}
+  try{const f=localStorage.getItem(FKEY);if(f)$("float").value=f}catch(e){}
+
+  function all(){
+    const m=new Map(remote);
+    for(const [id,v] of local){ if(!m.has(id)&&!v.deleted) m.set(id,{...v}); }
+    for(const [id,v] of local){ if(v.deleted) m.delete(id); }
+    return [...m.entries()].map(([id,v])=>({id,...v})).sort((a,b)=>b.ts-a.ts);
+  }
+
+  /* ---------- register ---------- */
+  const recv=()=>toInt(entry);
+  function breakdown(n){const out=[];for(const d of DENOMS){const c=Math.floor(n/d);if(c){out.push([d,c]);n-=d*c}}return out}
+  function renderReg(){
+    const total=qty*PRICE, r=recv();
+    document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)));
+    $("padCard").classList.toggle("off",mode!=="sale");
+    if(mode!=="sale"){
+      document.querySelectorAll("#qrow > button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.q===qty)));
+      $("stepper").classList.toggle("on",qty>=5);$("qtyOut").textContent=qty>=5?qty:"5+";
+      $("total").textContent="¥0";$("recvShow").textContent="—";
+      const box=$("changeBox");box.classList.remove("wait","short");box.classList.add("free");
+      $("chLbl").textContent="お渡し";$("change").textContent=TYPE[mode];
+      $("chips").innerHTML=`<span>無料で${qty}セット（${qty*PER}個）お渡し</span>`+(mode==="prize"?(prizeUsed+qty>PRIZE_CAP?`<span style="color:var(--warn);border-color:var(--warn)">景品の予定${PRIZE_CAP}セットを超えます</span>`:`<span>景品の残り ${Math.max(0,PRIZE_CAP-prizeUsed)}/${PRIZE_CAP}セット</span>`):"");
+      $("confirm").disabled=false;return;
+    }
+    $("changeBox").classList.remove("free");$("chLbl").textContent="お釣り";
+    $("total").textContent=yen(total);
+    $("exactYen").textContent=yen(total);
+    document.querySelectorAll("#qrow > button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.q===qty)));
+    $("stepper").classList.toggle("on",qty>=5);
+    $("qtyOut").textContent=qty>=5?qty:"5+";
+    const d=$("disp");d.textContent=r.toLocaleString("ja-JP");d.classList.toggle("zero",!r);
+    $("recvShow").textContent=r?yen(r):"—";
+    const box=$("changeBox"),chips=$("chips");
+    box.classList.remove("wait","short");
+    if(!r){box.classList.add("wait");$("change").textContent="—";chips.innerHTML="<span>右のテンキーでお預かり金額を入力</span>";$("confirm").disabled=true;return}
+    const diff=r-total;
+    if(diff<0){box.classList.add("short");$("change").textContent="不足";chips.innerHTML=`<span>あと${yen(-diff)}足りません</span>`;$("confirm").disabled=true;return}
+    $("change").textContent=yen(diff);
+    chips.innerHTML=diff===0?"<span>お釣りなし</span>":breakdown(diff).map(([dn,c])=>`<span class="num">${dn.toLocaleString("ja-JP")}円 ×${c}</span>`).join("");
+    $("confirm").disabled=false;
+  }
+  const setQty=v=>{qty=Math.max(1,Math.min(99,v));renderReg()};
+  function key(k){
+    if(k==="c")entry="";
+    else if(k==="bs")entry=entry.slice(0,-1);
+    else if((entry+k).replace(/^0+/,"").length<=7)entry=(entry+k).replace(/^0+/,"");
+    renderReg();
+  }
+  function commit(r){
+    if(mode!=="sale"){addSale(qty,null,null,mode);qty=1;entry="";mode="sale";renderReg();return}
+    const total=qty*PRICE;if(r<total)return;
+    addSale(qty,r,r-total,"sale");qty=1;entry="";renderReg();
+  }
+  document.querySelectorAll("#modes button").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.m;entry="";renderReg()}));
+
+  document.querySelectorAll("#qrow > button").forEach(b=>b.addEventListener("click",()=>setQty(+b.dataset.q)));
+  $("minus").addEventListener("click",()=>setQty(qty<=5?(qty===5?4:qty):qty-1));
+  $("plus").addEventListener("click",()=>setQty(qty<5?5:qty+1));
+  document.querySelectorAll("#pad [data-k]").forEach(b=>b.addEventListener("click",()=>key(b.dataset.k)));
+  document.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{entry=String(recv()+(+b.dataset.b));renderReg()}));
+  $("exact").addEventListener("click",()=>{entry=String(qty*PRICE);renderReg()});
+  $("confirm").addEventListener("click",()=>commit(recv()));
+  document.addEventListener("keydown",e=>{
+    if(e.target.tagName==="INPUT")return;
+    if(/^[0-9]$/.test(e.key)&&mode==="sale"){key(e.key);e.preventDefault()}
+    else if(e.key==="Backspace"){key("bs");e.preventDefault()}
+    else if(e.key==="Escape"){key("c")}
+    else if(e.key==="Enter"&&!$("confirm").disabled){commit(recv());e.preventDefault()}
+  });
+
+  /* ---------- totals ---------- */
+  function render(){
+    const rows=all();
+    const sum=t=>rows.filter(r=>typ(r)===t).reduce((s,r)=>s+r.qty,0);
+    const sets=sum("sale"), prize=sum("prize"), gift=sum("gift"), outSets=sets+prize+gift;
+    prizeUsed=prize;
+    const pcs=outSets*PER, leftPcs=STOCK-pcs, leftSets=Math.max(0,Math.floor(leftPcs/PER));
+    $("free").textContent=`景品${prize}/${PRIZE_CAP}・無償提供${gift}`;
+    $("free").style.color=prize>PRIZE_CAP?"var(--warn)":"";
+    $("left").textContent=leftSets;
+    $("leftSub").textContent=`（残り${Math.max(leftPcs,0)}個）`;
+    $("sets").textContent=sets+"セット";
+    $("yen").textContent=yen(sets*PRICE);
+    $("prog").style.width=Math.min(100,pcs/STOCK*100)+"%";
+    const spare=pcs>PLAN, ph=$("phase");
+    $("prog").parentElement.classList.toggle("spare",spare);ph.classList.toggle("spare",spare);
+    ph.textContent= leftSets<=0?"在庫なし": spare?`予備分に入りました（残り${leftSets}セット）`:`予定${PLAN_SETS}セットまで あと${Math.max(0,PLAN_SETS-outSets)}セット`;
+    const fl=toInt($("float").value);
+    $("cSales").textContent=yen(sets*PRICE);
+    $("cExpect").textContent=yen(fl+sets*PRICE);
+    $("undo").disabled=!(lastMine&&rows.some(r=>r.id===lastMine));
+
+    const ch=$("chart"), tl=$("log");
+    if(!rows.length){
+      ch.innerHTML='<div class="empty">最初のお会計を確定すると、1時間ごとの販売数がここに並びます。</div>';
+      tl.innerHTML='<div class="empty">まだ記録はありません。</div>';return}
+    const by={};rows.forEach(r=>{const h=new Date(r.ts).getHours();const o=(by[h]=by[h]||{sets:0,n:0,sale:0,free:0});o.sets+=r.qty;o.n++;if(typ(r)==="sale")o.sale+=r.qty;else o.free+=r.qty});
+    const hs=Object.keys(by).map(Number),lo=Math.min(...hs),hi=Math.max(...hs),max=Math.max(...Object.values(by).map(o=>o.sets));
+    let html="";for(let h=lo;h<=hi;h++){const o=by[h]||{sets:0,n:0,sale:0,free:0};
+      html+=`<div class="hr"><span class="t num">${h}時台</span><div><div class="b" style="width:${max?o.sets/max*100:0}%"></div></div><span class="v num">${o.sets}セット<small>${o.n}件 ${yen(o.sale*PRICE)}${o.free?` 無償${o.free}`:""}</small></span></div>`}
+    ch.innerHTML=html;
+
+    tl.innerHTML="";
+    let cur=null,box=null;
+    rows.forEach(r=>{
+      const h=new Date(r.ts).getHours();
+      if(h!==cur){cur=h;box=document.createElement("div");box.className="grp";
+        const o=by[h];box.innerHTML=`<h3><b>${h}時台</b><span class="num">${o.sets}セット・${o.n}件・${yen(o.sale*PRICE)}</span></h3>`;tl.appendChild(box)}
+      const e=document.createElement("div");e.className="ent"+(r.pending?" pend":"");
+      const t=typ(r);
+      const pay=t==="sale"&&r.recv!=null?`<span class="d num">預 ${yen(r.recv)} → 釣 ${yen(r.change||0)}</span>`:"";
+      const tag=t==="sale"?"":`<span class="tag ${t}">${TYPE[t]}</span>`;
+      const amt=t==="sale"?`<span class="num">${yen(r.qty*PRICE)}</span>`:"無料";
+      e.innerHTML=`<span class="tm num">${hhmm(r.ts)}</span><span>${tag}${r.qty}セット（${r.qty*PER}個） ${amt}${r.pending?"（未送信）":""}${pay}</span>`;
+      if(confirmId===r.id){
+        const c=document.createElement("span");c.className="confirm";
+        const y=document.createElement("button");y.textContent="削除する";y.onclick=()=>removeSale(r.id);
+        const n=document.createElement("button");n.textContent="やめる";n.style.color="var(--muted)";n.onclick=()=>{confirmId=null;render()};
+        c.append(y,n);e.appendChild(c);
+      }else{const d=document.createElement("button");d.textContent="削除";d.onclick=()=>{confirmId=r.id;render()};e.appendChild(d)}
+      box.appendChild(e);
+    });
+  }
+
+  let tt;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),3500)}
+  function setStatus(t,bad){const s=$("status");s.textContent=t;s.classList.toggle("bad",!!bad)}
+
+  async function push(id){return;
+    const v=local.get(id);if(!v||!col)return;
+    try{
+      if(v.deleted){await col.doc(id).delete();local.delete(id)}
+      else if(!v.synced){const d={ts:v.ts,qty:v.qty,type:v.type||"sale"};if(v.recv!=null){d.recv=v.recv;d.change=v.change}await col.doc(id).set(d);v.synced=true}
+      saveLocal();render();
+    }catch(e){setStatus("未送信の記録あり（端末に保存済み）",true)}
+  }
+  async function flush(){for(const id of [...local.keys()]) await push(id)}
+
+  function addSale(q,r,c,t){
+    const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,"");
+    local.set(id,{ts:Date.now(),qty:q,recv:r,change:c,type:t,synced:false});lastMine=id;saveLocal();render();
+    toast(t!=="sale"?`${TYPE[t]}で${q}セット記録しました`:c?`${q}セット確定　お釣り ${yen(c)}`:`${q}セット確定　お釣りなし`);
+    if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+    push(id);
+  }
+  function removeSale(id){
+    confirmId=null;
+    const v=local.get(id)||{...remote.get(id)};
+    local.set(id,{...v,deleted:true});saveLocal();
+    if(lastMine===id)lastMine=null;
+    render();toast("記録を取り消しました");push(id);
+  }
+  $("undo").addEventListener("click",()=>{if(lastMine)removeSale(lastMine)});
+  $("viewBtn").addEventListener("click",()=>{const rec=$("recView").hidden;$("recView").hidden=!rec;$("regView").hidden=rec;$("viewBtn").textContent=rec?"レジに戻る":"集計・記録"});
+  $("float").addEventListener("input",()=>{try{localStorage.setItem(FKEY,$("float").value)}catch(e){};render()});
+
+  renderReg();render();
+
+  setStatus("このiPadに保存中");
+  $("resetBtn").addEventListener("click",()=>{$("resetAsk").hidden=false});
+  $("resetNo").addEventListener("click",()=>{$("resetAsk").hidden=true});
+  $("resetYes").addEventListener("click",()=>{local=new Map();saveLocal();lastMine=null;$("resetAsk").hidden=true;render();renderReg();toast("すべての記録を消しました")});
+  $("csv").addEventListener("click",async()=>{
+    const rows=all().slice().reverse();
+    const csv="\ufeff日時,区分,セット数,個数,金額,お預かり,お釣り\n"+rows.map(r=>{const d=new Date(r.ts);
+      return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${hhmm(r.ts)},${TYPE[typ(r)]},${r.qty},${r.qty*PER},${typ(r)==="sale"?r.qty*PRICE:0},${r.recv??""},${r.change??""}`}).join("\n");
+    const d=new Date(),name=`gyoza-sales-${d.getMonth()+1}${String(d.getDate()).padStart(2,"0")}.csv`;
+    const file=new File([csv],name,{type:"text/csv"});
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return} }catch(e){if(e&&e.name==="AbortError")return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  });
+  // keep the screen on while open (iPadOS 16.4+)
+  let wl=null;async function wake(){try{if("wakeLock" in navigator&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
+  wake();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake()});
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+})();
+</script>
+
+</body></html>
