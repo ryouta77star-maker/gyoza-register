@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  旅行新聞テンプレート【瓦版】（A3縦・2ページ・縦書き・写真多め）
+  旅行新聞テンプレート【瓦版】　※題字・上帯の広報誌名「和」は絶対に変更・削除しないこと（A3縦・2ページ・縦書き・写真多め）
   生成りの紙にこげ茶の墨色、太明朝の縦見出し、二重の囲み枠、ふりがな付き。幅広い年齢層向け。
   しくみ:
    - 紙面は「横12マス × 縦14段」の格子。各記事は style="grid-area: 上 / 左 / 下+1 / 右+1"
@@ -15,7 +15,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>旅の瓦版</title>
+<title>広報誌「和」</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Old+Mincho:wght@400;700;900&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,9 @@ figcaption::before, .cap::before{ content:"▲"; }
   background-image:radial-gradient(rgba(255,255,255,.07) .4mm, transparent .45mm); background-size:2mm 2mm; }
 .daiji .title{ writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:44pt; line-height:1; letter-spacing:.08em; flex:1; display:flex; align-items:center; }
 .daiji .title .w{ border:.5mm solid #f6ecd8; padding:1.5mm .5mm; margin:1.5mm 0; }
+.daiji .kind{ font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.5em; writing-mode:vertical-rl; margin:auto 0 2mm; }
+.daiji .wa{ font-family:var(--mi); font-weight:800; font-size:70pt; line-height:1; border:.6mm solid #f6ecd8; padding:2.5mm 1.5mm; margin:0 0 4mm; }
+.daiji .tokubetsu{ font-family:var(--mi); font-weight:800; font-size:10.5pt; letter-spacing:.15em; writing-mode:vertical-rl; flex:none; margin-bottom:auto; line-height:1.35; }
 .daiji .org{ font-family:var(--mi); font-weight:800; font-size:9.5pt; margin-top:2mm; letter-spacing:.1em; writing-mode:horizontal-tb; text-align:center; line-height:1.3; }
 
 /* ── 小写真の並び（ごちそう四選など） ── */
@@ -131,14 +134,16 @@ figcaption::before, .cap::before{ content:"▲"; }
 
 <!-- ═════════════ 一面：一日目 ═════════════ -->
 <div class="page"><div class="frame">
-  <div class="topstrip"><span>第一号　令和八年十二月発行</span><span class="c">東庄町職員組合　旅の瓦版</span><span><i>Tonosho Kawaraban</i>（秋冬刊）</span></div>
+  <div class="topstrip"><span>第一号　令和八年十二月発行</span><span class="c">東庄町職員組合　広報誌「和」</span><span>職員旅行特別号</span></div>
 
   <main class="grid">
-    <!-- 題字 -->
+    <!-- 題字（広報誌名「和」は変更禁止） -->
     <div class="daiji" style="grid-area:1/11/9/13">
       <div class="aisatsu">ご参加の皆さま、二日間まことにおつかれさまでした。旅の思い出をどうぞごゆっくりお楽しみください。</div>
       <div class="box">
-        <div class="title">旅の<span class="w">瓦</span>版</div>
+        <div class="kind">広報誌</div>
+        <div class="wa">和</div>
+        <div class="tokubetsu">職員旅行<br>特別号</div>
         <div class="org">東庄町<br>職員組合</div>
       </div>
     </div>
@@ -220,7 +225,7 @@ figcaption::before, .cap::before{ content:"▲"; }
 
 <!-- ═════════════ 二面：二日目 ═════════════ -->
 <div class="page"><div class="frame">
-  <div class="topstrip"><span>第一号　二面</span><span class="c">東庄町職員組合　旅の瓦版</span><span><i>Tonosho Kawaraban</i>（秋冬刊）</span></div>
+  <div class="topstrip"><span>第一号　二面</span><span class="c">東庄町職員組合　広報誌「和」</span><span>職員旅行特別号</span></div>
 
   <main class="grid">
     <!-- 二日目見出し -->
