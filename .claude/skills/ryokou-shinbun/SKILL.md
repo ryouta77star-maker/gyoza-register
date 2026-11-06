@@ -24,6 +24,7 @@ description: 職場旅行・社員旅行・研修旅行・慰安旅行などの�
 - 読者：社内全体？参加者のみ？社長・上司も読む？
 - デザイン：2種類から選んでもらう（見本PNGを見せると選びやすい）
   - **本格版**（`assets/template-honkaku.html`）… 日本の一般紙そっくり。縦書き明朝・段組み・右上の題字・白抜き見出し・コラム。「本格的に」「新聞らしく」と言われたらこちら
+  - **瓦版**（`assets/template-kawaraban.html`）… 生成りの紙・こげ茶の墨色・太明朝の縦見出し・囲み枠・ふりがな付き。写真多めのA3×2ページ。年齢層が幅広い職場、和の雰囲気が好きな人向け
   - **洋風版**（`assets/template-western.html`）… 英字新聞風。飾り文字の題字・BREAKING NEWS・写真カード多め。A3×2ページ。「おしゃれに」「Canva風」「写真多め」ならこちら
   - **カジュアル版**（`assets/template.html`）… 横書きで読みやすく、写真を大きく使える。手軽に作りたい・若い職場向け
 - 体裁：A4 or A3、片面 or 両面、カラー or 白黒（迷ったら「A3片面・カラー」を推奨。掲示にも配布にも向く）
@@ -74,6 +75,7 @@ description: 職場旅行・社員旅行・研修旅行・慰安旅行などの�
 - `references/kiji-menu.md` … 記事メニューと取材テンプレート
 - `references/style-guide.md` … 新聞の文章の型、見出しのコツ、校正チェックリスト
 - `assets/template-honkaku.html` … 本格版（縦書き・段組み）の新聞ひな形
+- `assets/template-kawaraban.html` … 瓦版（和風・縦書き・写真多め・2ページ）の新聞ひな形
 - `assets/template-western.html` … 洋風版（英字新聞風・写真多め・2ページ）の新聞ひな形
 - `assets/template.html` … カジュアル版（横書き）の新聞ひな形
 - `references/satsuei-guide.md` … 撮影プランの作り方

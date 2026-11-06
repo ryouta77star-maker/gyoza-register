@@ -1,0 +1,307 @@
+<!doctype html>
+<!--
+  旅行新聞テンプレート【瓦版】（A3縦・2ページ・縦書き・写真多め）
+  生成りの紙にこげ茶の墨色、太明朝の縦見出し、二重の囲み枠、ふりがな付き。幅広い年齢層向け。
+  しくみ:
+   - 紙面は「横12マス × 縦14段」の格子。各記事は style="grid-area: 上 / 左 / 下+1 / 右+1"
+   - 記事 = <section class="p"> の中に 見出し(.mi) → 本文(.hon) → 写真(.fig) を右から順に並べる
+   - 写真: <div class="ph" data-label="撮るもの"></div> を <img class="ph" src="img/xxx.jpg"> に置き換える
+   - 読みにくい地名には <ruby>大山祇<rt>おおやまづみ</rt></ruby> でふりがな
+   - 縦書きの数字は漢数字（十一月二十八日、五十五名）
+   - バッジ: <span class="ban">名物</span>　判子: <div class="hanko">旅</div>
+   - PDF化: node ../scripts/to-pdf.js このファイル.html 出力.pdf（本文があふれると警告）
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅の瓦版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Old+Mincho:wght@400;700;900&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+:root{
+  --paper:#f2e8d3; --paper2:#ebdfc6; --ink:#33200f; --brown:#4b2e1a; --line:#5a3b24; --red:#a12a1f; --ph:#d9c9a8;
+  --mi:"Shippori Mincho B1","Zen Old Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --hon:"Zen Old Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --sans:"Noto Sans JP","Yu Gothic",sans-serif;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; background:#6e6253; }
+body{ color:var(--ink); font-family:var(--hon); font-size:9.3pt; line-height:1.75;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page{ width:297mm; height:420mm; margin:0 auto; padding:8mm;
+  background:var(--paper) radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 60%);
+  background-image:radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(rgba(90,60,30,.06) .25mm, transparent .3mm); background-size:auto, 1.3mm 1.3mm;
+  display:flex; overflow:hidden; }
+@media screen{ .page{ margin:10mm auto; box-shadow:0 2mm 8mm rgba(0,0,0,.45);} }
+@media print{ html,body{background:none;} .page{ margin:0; box-shadow:none; break-after:page; } }
+
+/* ── 外枠（二重線） ── */
+.frame{ flex:1; border:.9mm solid var(--line); outline:.3mm solid var(--line); outline-offset:-2.2mm;
+  padding:4.5mm 5mm 3mm; display:flex; flex-direction:column; gap:2.5mm; min-height:0; }
+.topstrip{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:.5mm solid var(--line); padding-bottom:1mm; font-size:8.5pt; }
+.topstrip .c{ font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.2em; }
+.topstrip i{ font-family:Georgia,serif; }
+.notes{ border-top:.5mm solid var(--line); padding-top:1mm; font-family:var(--sans); font-size:6.8pt; line-height:1.5; color:#5a4532; }
+
+/* ── 格子 ── */
+.grid{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:repeat(14,1fr); gap:3mm; }
+.grid > *{ min-width:0; min-height:0; overflow:hidden; }
+
+/* ── 記事パネル ── */
+.p{ display:flex; flex-direction:row-reverse; gap:2.5mm; padding:2.5mm; }
+.waku{ border:.35mm solid var(--line); }
+.waku2{ border:.35mm solid var(--line); outline:.25mm solid var(--line); outline-offset:-1.3mm; padding:3.5mm; }
+.ura{ background:var(--paper2); }
+
+/* 縦書き */
+.mi, .hon, .tate{ writing-mode:vertical-rl; }
+.mi{ font-family:var(--mi); font-weight:800; line-height:1.15; margin:0; flex:none; letter-spacing:.04em; }
+.mi-xxl{ font-size:40pt; letter-spacing:.06em; }
+.mi-xl{ font-size:27pt; }
+.mi-l{ font-size:20pt; }
+.mi-m{ font-size:15pt; }
+.mi small{ display:block; font-size:10.5pt; font-weight:600; letter-spacing:.08em; margin-left:1.5mm; }
+.mi .big{ font-size:1.25em; }
+.hon{ flex:1; min-width:0; height:100%; text-align:justify; overflow:hidden; }
+.hon p{ margin:0; text-indent:1em; }
+.hon p.ni{ text-indent:0; }
+rt{ font-size:.45em; font-family:var(--sans); font-weight:500; letter-spacing:0; }
+
+/* バッジ・判子 */
+.ban{ display:inline-block; background:var(--red); color:#fff; font-family:var(--mi); font-weight:800; font-size:.62em;
+  padding:1.2mm .6mm; margin-bottom:1.5mm; letter-spacing:.1em; line-height:1.1; }
+.hanko{ width:17mm; height:17mm; border:.6mm solid var(--red); border-radius:50%; color:var(--red); font-family:var(--mi); font-weight:800;
+  display:flex; align-items:center; justify-content:center; font-size:8.5pt; line-height:1.15; text-align:center; transform:rotate(-12deg); flex:none; align-self:flex-end; }
+.hanko::before{ content:""; position:absolute; }
+
+/* ── 写真 ── */
+.fig{ margin:0; display:flex; flex-direction:column; gap:1mm; min-width:0; min-height:0; flex:none; }
+.fig .ph{ flex:1; }
+.ph{ display:block; width:100%; height:100%; min-height:0; object-fit:cover; background:var(--ph); }
+div.ph{ display:flex; align-items:center; justify-content:center; text-align:center; padding:2.5mm; color:#6e5534;
+  font-family:var(--sans); font-size:8pt; font-weight:700; line-height:1.45; white-space:pre-line;
+  background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.18) 0 2.5mm, transparent 2.5mm 5mm); }
+div.ph::before{ content:"📷 " attr(data-label); }
+figcaption, .cap{ font-family:var(--sans); font-size:7.4pt; line-height:1.4; color:#4a3826; writing-mode:horizontal-tb; }
+figcaption::before, .cap::before{ content:"▲"; }
+
+/* ── 題字 ── */
+.daiji{ display:flex; flex-direction:row-reverse; gap:2mm; }
+.daiji .aisatsu{ writing-mode:vertical-rl; font-size:8.2pt; line-height:1.5; font-weight:700; flex:none; border-left:.3mm solid var(--line); padding-left:1.5mm; }
+.daiji .box{ flex:1; background:var(--brown); color:#f6ecd8; display:flex; flex-direction:column; align-items:center; padding:4mm 2mm 3mm;
+  outline:.3mm solid #f6ecd8; outline-offset:-1.6mm;
+  background-image:radial-gradient(rgba(255,255,255,.07) .4mm, transparent .45mm); background-size:2mm 2mm; }
+.daiji .title{ writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:44pt; line-height:1; letter-spacing:.08em; flex:1; display:flex; align-items:center; }
+.daiji .title .w{ border:.5mm solid #f6ecd8; padding:1.5mm .5mm; margin:1.5mm 0; }
+.daiji .org{ font-family:var(--mi); font-weight:800; font-size:9.5pt; margin-top:2mm; letter-spacing:.1em; writing-mode:horizontal-tb; text-align:center; line-height:1.3; }
+
+/* ── 小写真の並び（ごちそう四選など） ── */
+.minis{ flex:1; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:2.5mm; min-width:0; }
+.mini{ display:flex; flex-direction:column; gap:.8mm; min-height:0; }
+.mini .ph{ flex:1; }
+.mini .cap b{ font-weight:700; }
+
+/* ── 短冊（俳句） ── */
+.tanzaku{ writing-mode:vertical-rl; background:#fbf6ea; border:.3mm solid var(--line); padding:4mm 2.5mm; font-family:var(--mi); font-weight:800;
+  font-size:13pt; letter-spacing:.15em; flex:none; box-shadow:.6mm .6mm 0 rgba(0,0,0,.12); align-self:flex-start; }
+.tanzaku small{ display:block; font-size:8pt; font-weight:600; margin-right:2mm; letter-spacing:.05em; margin-top:8mm; }
+
+/* ── 番付 ── */
+.banzuke{ flex:1; display:flex; flex-direction:column; border:.35mm solid var(--line); background:#fbf6ea; min-width:0; }
+.banzuke .h{ text-align:center; background:var(--brown); color:#f6ecd8; font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.3em; padding:.8mm 0; }
+.banzuke .cols{ flex:1; display:flex; flex-direction:row-reverse; }
+.banzuke .r{ flex:1; writing-mode:vertical-rl; border-left:.25mm solid var(--line); padding:2mm 1mm; font-family:var(--mi); font-weight:800; font-size:14pt; line-height:1.2; text-align:start; }
+.banzuke .r:last-child{ border-left:none; }
+.banzuke .r small{ display:block; font-size:7.5pt; color:var(--red); margin-left:.5mm; }
+
+/* ── 参加者の声 ── */
+.voices{ flex:1; display:flex; flex-direction:row-reverse; gap:3mm; min-width:0; }
+.voice{ flex:1; display:flex; flex-direction:column; align-items:center; gap:1.5mm; min-width:0; border-left:.25mm dotted var(--line); padding-left:2mm; }
+.voice:last-child{ border-left:none; }
+.voice .face{ width:15mm; height:15mm; border-radius:50%; overflow:hidden; border:.35mm solid var(--line); flex:none; }
+.voice .face div.ph::before{ content:"📷"; }
+.voice .tate{ flex:1; font-size:8.8pt; line-height:1.55; overflow:hidden; }
+.voice .tate b{ font-family:var(--mi); font-weight:800; display:block; margin-left:1mm; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════ 一面：一日目 ═════════════ -->
+<div class="page"><div class="frame">
+  <div class="topstrip"><span>第一号　令和八年十二月発行</span><span class="c">東庄町職員組合　旅の瓦版</span><span><i>Tonosho Kawaraban</i>（秋冬刊）</span></div>
+
+  <main class="grid">
+    <!-- 題字 -->
+    <div class="daiji" style="grid-area:1/11/9/13">
+      <div class="aisatsu">ご参加の皆さま、二日間まことにおつかれさまでした。旅の思い出をどうぞごゆっくりお楽しみください。</div>
+      <div class="box">
+        <div class="title">旅の<span class="w">瓦</span>版</div>
+        <div class="org">東庄町<br>職員組合</div>
+      </div>
+    </div>
+
+    <!-- 大見出し -->
+    <div style="grid-area:1/10/9/11; display:flex; justify-content:center">
+      <h1 class="mi mi-xxl" style="font-size:44pt">五十五名、<span style="color:var(--red)">瀬戸内</span>へ。</h1>
+    </div>
+
+    <!-- トップ写真 -->
+    <div class="ph" style="grid-area:1/4/6/10" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
+
+    <!-- ごちそう四選 -->
+    <section class="p" style="grid-area:1/1/6/4; padding:0">
+      <h2 class="mi mi-l"><small>旅の舌つづみ</small>ごちそう<span style="color:var(--red)">四</span>選</h2>
+      <div class="minis">
+        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　一日目の昼食</div></div>
+        <div class="mini"><div class="ph" data-label="伯方の塩の試食"></div><div class="cap"><b>伯方の塩</b>　工場で試食</div></div>
+        <div class="mini"><div class="ph" data-label="宴会の料理"></div><div class="cap"><b>宴会料理</b>　道後の夜</div></div>
+        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　二日目の昼食</div></div>
+      </div>
+    </section>
+
+    <!-- トップ記事 -->
+    <section class="p" style="grid-area:6/5/9/10; padding-top:0">
+      <h2 class="mi mi-l"><small>職員旅行、今年は愛媛へ</small><span class="ban">新</span>瀬戸内の旅、開幕</h2>
+      <div class="hon">
+        <p>東庄町職員組合の職員旅行が十一月二十八日から一泊二日で行われ、総勢○○名が愛媛県を訪れた。</p>
+        <p>まだ暗い午前四時四十五分、役場前に集合した一行は、羽田空港から空路で広島へ。高速道路で瀬戸内の島々を渡り、伯方の塩の工場や大山祇神社を巡って、道後温泉の宿に入った。○○さんは「○○○○」と旅の始まりに声を弾ませた。</p>
+      </div>
+    </section>
+
+    <!-- 伯方の塩 -->
+    <section class="p waku2" style="grid-area:6/1/9/5">
+      <h2 class="mi mi-m"><span class="ban">見学</span><ruby>伯方<rt>はかた</rt></ruby>の塩、<br>できるまで</h2>
+      <div class="hon"><p>午後は伯方の塩の工場へ。塩田で海水から塩ができる工程を見学し、試食した○○さんは「○○○○」。</p></div>
+      <figure class="fig" style="width:46%"><div class="ph" data-label="塩田・製造ライン"></div><figcaption>塩づくりの工程を見学</figcaption></figure>
+    </section>
+
+    <!-- 大山祇神社 -->
+    <section class="p" style="grid-area:9/8/12/13; padding:0">
+      <h2 class="mi mi-xl"><small>旅の安全を祈願</small>日本総鎮守、<br><ruby>大山祇<rt>おおやまづみ</rt></ruby>神社へ。</h2>
+      <div class="hon" style="flex:0 0 30%"><p>「日本総鎮守」とも呼ばれる格式ある神社に参拝。御神木の大楠の大きさに一同が見入った。</p><p>○○さんは「○○○○」と手を合わせた。</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="社殿・御神木の大楠&#10;参拝する様子"></div><figcaption>御神木の大楠の前で（二十八日午後）</figcaption></figure>
+    </section>
+
+    <!-- 宴会 -->
+    <section class="p waku" style="grid-area:9/1/12/8">
+      <h2 class="mi mi-xl"><small>道後プリンスホテルにて</small>道後の夜、<br><span style="color:var(--red)">宴</span>たけなわ。</h2>
+      <div class="hon" style="flex:0 0 26%"><p>午後六時半から宴会が開かれ、○○委員長の乾杯で幕開け。余興の○○では○○さんが大活躍し、会場は笑いに包まれた。</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="宴会の名場面（二番目に大きく）&#10;乾杯の瞬間／余興で盛り上がる様子"></div><figcaption>乾杯の音頭をとる○○委員長</figcaption></figure>
+      <div class="hanko">宴会<br>大成功</div>
+    </section>
+
+    <!-- 旅の始まり -->
+    <section class="p ura" style="grid-area:12/8/15/13">
+      <h2 class="mi mi-m">旅の始まりは<br>午前四時四十五分</h2>
+      <div class="hon" style="flex:0 0 28%"><p class="ni">まだ真っ暗な役場前から出発。羽田八時五分発の便で広島空港へ。</p></div>
+      <div class="minis" style="grid-template-columns:1fr 1fr; grid-auto-rows:1fr">
+        <div class="mini"><div class="ph" data-label="早朝の役場前"></div><div class="cap">眠い目をこすって集合</div></div>
+        <div class="mini"><div class="ph" data-label="羽田・搭乗口"></div><div class="cap">いざ広島へ</div></div>
+      </div>
+    </section>
+
+    <!-- 湯の町道後 -->
+    <section class="p waku" style="grid-area:12/1/15/8">
+      <h2 class="mi mi-m"><span class="ban">名湯</span>湯の町、道後</h2>
+      <div class="hon" style="flex:0 0 22%"><p>日本最古ともいわれる道後温泉。宿では浴衣に着替え、旅の疲れをゆっくりと癒やした。</p></div>
+      <div class="minis" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="mini"><div class="ph" data-label="ホテル到着"></div><div class="cap">宿に到着</div></div>
+        <div class="mini"><div class="ph" data-label="浴衣姿"></div><div class="cap">浴衣でくつろぐ</div></div>
+        <div class="mini"><div class="ph" data-label="宴会の笑顔"></div><div class="cap">宴会の一コマ</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　発行：東庄町職員組合 ○○係</div>
+</div></div>
+
+<!-- ═════════════ 二面：二日目 ═════════════ -->
+<div class="page"><div class="frame">
+  <div class="topstrip"><span>第一号　二面</span><span class="c">東庄町職員組合　旅の瓦版</span><span><i>Tonosho Kawaraban</i>（秋冬刊）</span></div>
+
+  <main class="grid">
+    <!-- 二日目見出し -->
+    <div class="daiji" style="grid-area:1/12/7/13">
+      <div class="box" style="padding:3mm 1mm"><div class="title" style="font-size:30pt">二日目</div><div class="org">十一月<br>二十九日</div></div>
+    </div>
+    <div style="grid-area:1/10/7/12; display:flex; justify-content:center">
+      <h1 class="mi mi-xxl" style="font-size:36pt">城と俳句の町、<br><span style="color:var(--red)">松山</span>を歩く。</h1>
+    </div>
+
+    <!-- 松山城 -->
+    <div class="ph" style="grid-area:1/4/6/10" data-label="二日目のトップ写真&#10;松山城の天守と石垣、ロープウェイの車内&#10;※青空が入ると映える"></div>
+    <section class="p" style="grid-area:6/6/9/12; padding-top:0">
+      <h2 class="mi mi-l"><small>ロープウェイで山頂へ</small><span class="ban">絶景</span>天守から瀬戸内を望む</h2>
+      <div class="hon"><p>二日目は午前八時三十五分にホテルを出発し、松山城へ。ロープウェイで山頂に上がると、松山の街並みと瀬戸内の海が一望できた。</p><p>○○さんは「○○○○」と、天守からの眺めに目を細めた。</p></div>
+    </section>
+
+    <!-- 五志喜 -->
+    <section class="p" style="grid-area:1/1/6/4; padding:0">
+      <h2 class="mi mi-l"><small>郷土料理を味わう</small><ruby>五志喜<rt>ごしき</rt></ruby>の昼餉</h2>
+      <div class="minis" style="grid-template-columns:1fr">
+        <div class="mini"><div class="ph" data-label="郷土料理のアップ&#10;（鯛めしなど）"></div><div class="cap">名物の○○</div></div>
+        <div class="mini"><div class="ph" data-label="食べている様子"></div><div class="cap">「○○」と○○さん</div></div>
+      </div>
+    </section>
+
+    <!-- 子規堂 -->
+    <section class="p waku2" style="grid-area:6/1/10/6">
+      <h2 class="mi mi-m"><ruby>子規堂<rt>しきどう</rt></ruby>で<br>一句</h2>
+      <div class="tanzaku">○○○○○　○○○○○○○　○○○○○<small>○○課　○○</small></div>
+      <div class="hon"><p>正岡子規が暮らした家を再現した子規堂を見学。せっかくだからと一句ひねった○○さんの作品を、ここに紹介する。</p></div>
+      <figure class="fig" style="width:34%"><div class="ph" data-label="子規堂・句碑"></div><figcaption>子規ゆかりの子規堂</figcaption></figure>
+    </section>
+
+    <!-- 石手寺 -->
+    <section class="p" style="grid-area:9/9/12/13; padding:0">
+      <h2 class="mi mi-m"><small>四国八十八ヶ所</small><ruby>石手寺<rt>いしてじ</rt></ruby>に参る</h2>
+      <div class="hon" style="flex:0 0 32%"><p>四国八十八ヶ所の第五十一番札所。国宝の仁王門をくぐり、静かに手を合わせた。</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="仁王門・三重塔"></div><figcaption>石手寺の仁王門</figcaption></figure>
+    </section>
+
+    <!-- 坂の上の雲ミュージアム -->
+    <section class="p waku" style="grid-area:10/1/12/9">
+      <h2 class="mi mi-m">坂の上の雲<br>ミュージアム</h2>
+      <div class="hon" style="flex:0 0 30%"><p>司馬遼太郎の小説『坂の上の雲』をテーマにした博物館。○○さん「○○○○」</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="建物の外観・館内"></div><figcaption>特徴的な建物の外観</figcaption></figure>
+    </section>
+
+    <!-- お土産番付 -->
+    <section class="p" style="grid-area:12/10/15/13; padding:0">
+      <div class="banzuke">
+        <div class="h">土産番付</div>
+        <div class="cols">
+          <div class="r"><small>横綱</small>○○○○</div>
+          <div class="r"><small>大関</small>○○○○</div>
+          <div class="r"><small>関脇</small>○○○○</div>
+          <div class="r"><small>小結</small>○○○○</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 参加者の声 -->
+    <section class="p ura" style="grid-area:12/3/15/10">
+      <h2 class="mi mi-m">参加者の声</h2>
+      <div class="voices">
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>一番の思い出は○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>一番おいしかったのは○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>旅の事件は○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>また行きたい所は○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>幹事さんへ○○。</div></div>
+      </div>
+    </section>
+
+    <!-- 編集後記 -->
+    <section class="p waku" style="grid-area:12/1/15/3">
+      <h2 class="mi mi-m">編集後記</h2>
+      <div class="hon"><p class="ni">午後八時三十五分、全員無事に役場へ帰着。ご協力いただいた皆さま、ありがとうございました。</p></div>
+    </section>
+  </main>
+
+  <div class="notes">※写真の掲載は本人の了承を得ています。　ご意見・写真の提供は東庄町職員組合 ○○係まで。</div>
+</div></div>
+</body>
+</html>

@@ -22,7 +22,7 @@ catch { console.error('playwright が見つかりません。npm i playwright �
 
   // はみ出しチェック: 紙面(.page)の中身が高さを超えていないか
   const overflow = await page.evaluate(() => [...document.querySelectorAll('.page')].map((p, i) => {
-    const boxes = [p, ...p.querySelectorAll('.grid, .shimen, .hon, .row, .cards, .ad')];
+    const boxes = [p, ...p.querySelectorAll('.grid, .shimen, .hon, .row, .cards, .ad, .tate, .minis')];
     const over = Math.max(...boxes.map(b => Math.max(b.scrollHeight - b.clientHeight, b.scrollWidth - b.clientWidth)));
     return over > 2 ? `${i + 1}ページ目が約${Math.round(over / 3.78)}mm はみ出しています` : null;
   }).filter(Boolean));
