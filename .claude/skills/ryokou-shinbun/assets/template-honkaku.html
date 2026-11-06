@@ -1,0 +1,226 @@
+<!doctype html>
+<!--
+  旅行新聞テンプレート【本格版】（A3縦・縦書き・段組み）
+  日本の一般紙の作法: 右上に題字、縦書き明朝の本文、段組み、縦見出し・白抜き横見出し、罫線、網掛け、コラム(▼区切り)
+
+  しくみ:
+   - 紙面は「横24マス × 縦8段」の格子。各記事は style="grid-area: 上の段 / 左のマス / 下の段+1 / 右のマス+1"
+     例) grid-area:5/13/7/25 → 5〜6段目、右側12マス分（13〜24マス）
+   - 記事本文 <div class="hon" style="--dan:2"> の --dan は、その記事が何段分の高さか（行が段ごとに折り返される）
+   - 1段はおよそ13字。本文が入りきらないと to-pdf.js が「はみ出し」を警告する → 文章を削るか記事を広げる
+   - 縦書きの数字は漢数字（十一月八日、三十二人）が基本。2桁の算用数字は <span class="t">32</span> で縦中横
+   - 写真: <div class="ph" data-label="..."></div> を <img src="img/xxx.jpg"> に置き換える
+   - 白黒印刷: <body class="mono">
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅行新聞（本格版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+:root{
+  --ink:#141414; --paper:#f7f4ec; --red:#a8201a; --ami:#d9d4c7; --rule:#222;
+  --mincho:"Noto Serif JP","Yu Mincho","YuMincho","Hiragino Mincho ProN","IPAMincho",serif;
+  --gothic:"Noto Sans JP","Yu Gothic","Hiragino Sans","IPAGothic",sans-serif;
+  --fs:9.4pt; --lh:1.62; --gap:3.2mm;
+}
+body.mono{ --red:#111; --paper:#fff; }
+*{ box-sizing:border-box; }
+html,body{ margin:0; background:#7a7a7a; }
+body{ color:var(--ink); font-family:var(--mincho); font-size:var(--fs); line-height:var(--lh);
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; font-feature-settings:"palt" 0; }
+.page{ width:297mm; height:420mm; margin:0 auto; background:var(--paper); padding:9mm 10mm 7mm;
+  display:flex; flex-direction:column; overflow:hidden; }
+@media screen{ .page{ margin:10mm auto; box-shadow:0 2mm 8mm rgba(0,0,0,.4);} }
+@media print{ html,body{background:none;} .page{ margin:0; box-shadow:none; page-break-after:always; } }
+
+/* ── 紙面の格子（24マス × 8段） ── */
+.shimen{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(24,1fr); grid-template-rows:repeat(8,1fr);
+  border-top:1.4mm solid var(--ink); border-bottom:.6mm solid var(--ink); }
+.shimen > *{ min-width:0; min-height:0; overflow:hidden; padding:2mm 1.8mm; }
+/* 罫線（記事の区切り） */
+.kb{ border-bottom:.25mm solid var(--rule); } .kl{ border-left:.25mm solid var(--rule); }
+.kb2{ border-bottom:.8mm double var(--rule); }
+
+/* ── 縦書き本文（段組み） ── */
+.tate{ writing-mode:vertical-rl; }
+.hon{ writing-mode:vertical-rl; column-count:var(--dan,1); column-gap:var(--gap); column-fill:auto;
+  width:100%; height:100%; text-align:justify; overflow:hidden; }
+.hon p{ margin:0; text-indent:1em; }
+.hon p.lead{ text-indent:0; font-weight:600; font-size:1.06em; }
+.hon .ki{ font-family:var(--gothic); font-weight:900; text-indent:0; }      /* 小見出し */
+.hon .ki::before{ content:"■"; }
+.t{ text-combine-upright:all; }                                               /* 縦中横 */
+.kiji{ display:flex; flex-direction:row-reverse; gap:2.2mm; }
+.kiji > .hon{ flex:1; }
+
+/* ── 見出し ── */
+.mi{ writing-mode:vertical-rl; font-family:var(--gothic); font-weight:900; line-height:1.15; margin:0; flex:none; align-self:flex-start; }
+.mi-xl{ font-size:30pt; letter-spacing:.04em; }
+.mi-l{ font-size:21pt; letter-spacing:.03em; }
+.mi-m{ font-size:15pt; }
+.mi .sode{ display:block; font-size:10.5pt; font-weight:700; margin-right:1.5mm; letter-spacing:0; }
+.mi .sode::before{ content:"　"; }
+.shiro{ background:var(--ink); color:#fff; padding:2mm 1.2mm; }            /* 白抜き見出し */
+.aka{ color:var(--red); }
+.yoko-mi{ background:var(--ink); color:#fff; font-family:var(--gothic); font-weight:900; font-size:38pt; white-space:nowrap;
+  line-height:1; display:flex; align-items:center; justify-content:center; letter-spacing:.06em; padding:0 4mm; }
+.yoko-mi small{ font-size:13pt; font-weight:700; margin-right:5mm; letter-spacing:0; border:.4mm solid #fff; padding:1.2mm 2.5mm; }
+
+/* ── 題字 ── */
+.daiji{ background:var(--red); color:#fff; display:flex; flex-direction:row-reverse; align-items:stretch; gap:2mm; padding:4mm 3mm !important;
+  background-image:radial-gradient(rgba(255,255,255,.13) .45mm, transparent .5mm); background-size:2.2mm 2.2mm; }
+.daiji .title{ writing-mode:vertical-rl; font-family:var(--mincho); font-weight:900; font-size:46pt; line-height:1; letter-spacing:.12em; margin:auto 0; }
+.daiji .sub{ writing-mode:vertical-rl; font-family:var(--gothic); font-weight:700; font-size:9pt; letter-spacing:.3em; border-right:.3mm solid rgba(255,255,255,.7); padding-right:1.5mm; }
+.hakko{ writing-mode:vertical-rl; font-family:var(--gothic); font-size:8pt; line-height:1.55; }
+.hakko b{ font-size:10.5pt; }
+
+/* ── 網掛けボックス・目次・行程 ── */
+.ami{ background-color:var(--ami); background-image:radial-gradient(rgba(0,0,0,.1) .3mm, transparent .35mm); background-size:1.4mm 1.4mm; }
+.waku{ border:.4mm solid var(--ink); }
+.mokuji{ writing-mode:vertical-rl; font-family:var(--gothic); font-size:8.4pt; line-height:1.55; }
+.mokuji h3{ margin:0 0 0 1.5mm; font-size:10pt; background:var(--ink); color:#fff; padding:1mm .8mm; }
+.mokuji li{ list-style:none; }
+.mokuji ul{ margin:0; padding:0; }
+.mokuji li::before{ content:"▽"; }
+.ryotei{ writing-mode:vertical-rl; font-family:var(--gothic); font-size:9.6pt; line-height:1.55; }
+.ryotei h3{ margin:0 0 0 1.5mm; font-size:10pt; color:var(--red); }
+.ryotei dt{ font-weight:900; } .ryotei dd{ margin:0 0 0 1.2mm; }
+
+/* ── 写真 ── */
+.shashin{ display:flex; flex-direction:row-reverse; gap:1.4mm; flex:none; margin:0; height:100%; }
+.shashin img, .shashin .ph{ height:100%; width:auto; flex:1; object-fit:cover; display:block; min-width:0; }
+.ph{ background:repeating-linear-gradient(45deg,#cfc8b6 0 2.5mm,#c4bca8 2.5mm 5mm); display:flex; align-items:center; justify-content:center;
+  font-family:var(--gothic); font-weight:700; color:#5d5646; font-size:9pt; }
+.ph::after{ content:"写真：" attr(data-label); }
+.shashin figcaption{ writing-mode:vertical-rl; font-family:var(--gothic); font-size:7.8pt; line-height:1.4; color:#333; }
+
+/* ── 参加者の声 ── */
+.koe p{ text-indent:0 !important; }
+.koe b{ font-family:var(--gothic); font-weight:900; }
+.koe b::before{ content:"▽"; }
+
+/* ── コラム ── */
+.column .mi{ font-family:var(--mincho); }
+.column p{ text-indent:0 !important; }
+
+/* ── ランキング ── */
+.rank{ writing-mode:vertical-rl; font-family:var(--gothic); margin:0; padding:0; list-style:none; flex:none; }
+.rank h3{ font-size:10pt; margin:0 0 0 1.2mm; color:var(--red); }
+.rank li{ font-size:12pt; margin-top:1.5mm; font-weight:700; margin-left:1mm; }
+.rank li .n{ display:inline-block; background:var(--red); color:#fff; width:1.3em; text-align:center; margin-bottom:.6mm; }
+
+.footer{ display:flex; justify-content:space-between; font-family:var(--gothic); font-size:7.8pt; padding-top:1.6mm; color:#333; }
+</style>
+</head>
+<body>
+<div class="page">
+<main class="shimen">
+
+  <!-- ═══ 題字（右上） ═══ -->
+  <div class="daiji" style="grid-area:1/21/4/25">
+    <div class="title">湯けむり新聞</div>
+    <div class="sub">○○部 社員旅行特別号</div>
+  </div>
+
+  <!-- ═══ 目次・発行情報 ═══ -->
+  <div class="kb ami" style="grid-area:4/21/5/25; display:flex; flex-direction:row-reverse; gap:3mm">
+    <div class="hakko"><b>創刊号</b><br>二〇二六年<br>十一月二十日（金）<br>発行 ○○部広報係</div>
+    <div class="mokuji"><h3>今日の紙面</h3><ul><li>宴会報告</li><li>ごちそう総選挙</li><li>参加者の声</li></ul></div>
+  </div>
+
+  <!-- ═══ トップ記事 ═══ -->
+  <div class="yoko-mi kl kb" style="grid-area:1/7/2/21"><small>総勢32名</small>湯けむりの里に笑顔</div>
+
+  <div class="kl kb" style="grid-area:2/7/5/21; display:flex; flex-direction:row-reverse; gap:2.5mm">
+    <h1 class="mi mi-l aka">紅葉の箱根で<br>絆深める<span class="sode">一泊二日、芦ノ湖から宴会まで</span></h1>
+    <div class="hon" style="--dan:3">
+      <p class="lead">○○部の社員旅行が十一月八日から一泊二日の日程で行われ、総勢三十二人が貸し切りバスで神奈川県・箱根を訪れた。一行は大涌谷や芦ノ湖の遊覧船で紅葉の山々を満喫し、夜は旅館の大広間で恒例の宴会を楽しんだ。</p>
+      <p>出発の朝、会社前には午前七時半から続々と参加者が集まった。小雨がぱらつく空模様に幹事の顔も曇りかけたが、バスが小田原を過ぎるころには青空が広がり、車内からは自然と拍手がわき起こった。</p>
+      <p>最初に訪れた大涌谷では、白い噴煙が立ち上る迫力の景色に一同が息をのんだ。名物の黒たまごを手に「一つ食べると寿命が七年延びるらしい」と盛り上がり、三つ目に手を伸ばす人の姿もみられた。</p>
+      <p class="ki">芦ノ湖に歓声</p>
+      <p>午後は芦ノ湖の遊覧船へ。甲板に出ると、湖面に映る赤や黄色の木々と、雲の切れ間からのぞく富士山に大きな歓声が上がった。新人の田中さんは「写真で見るより何倍もきれい。この部署に来てよかった」と笑顔を見せた。</p>
+      <p>旅館に到着後は、それぞれが温泉でひと息。露天風呂では普段は話す機会の少ない他課の先輩と肩を並べ、仕事の話から趣味の話まで会話が弾んだという。</p>
+      <p>二日目は美術館めぐりと土産物選びを楽しみ、一行は午後五時、全員そろって無事に会社へ戻った。幹事を務めた鈴木さんは「天気にも恵まれ、みんなの笑顔が何よりのごほうび。来年はもっと驚かせたい」と早くも次回への意欲を語った。</p>
+      <p>今回の旅行には、入社一年目から勤続三十年のベテランまで幅広い世代が参加した。帰りのバスでは、撮りためた写真を見せ合う姿があちこちでみられ、車内は最後までにぎやかだった。</p>
+    </div>
+  </div>
+
+  <figure class="shashin kb" style="grid-area:1/1/4/7">
+    <div class="ph" data-label="全体の集合写真"></div>
+    <figcaption>芦ノ湖畔で記念撮影する参加者（八日午後）</figcaption>
+  </figure>
+
+  <div class="kb ami" style="grid-area:4/1/5/7">
+    <dl class="ryotei">
+      <h3>旅のあしあと</h3>
+      <dt>八日（土）</dt><dd>会社前出発→大涌谷→昼食・名物そば→芦ノ湖遊覧船→旅館で宴会</dd>
+      <dt>九日（日）</dt><dd>美術館めぐり→土産物店→会社前解散</dd>
+    </dl>
+  </div>
+
+  <!-- ═══ 宴会報告 ═══ -->
+  <div class="kiji kb" style="grid-area:5/13/7/25">
+    <h2 class="mi mi-l shiro">宴会場、熱狂の渦<span class="sode">ビンゴ大会に秘密兵器</span></h2>
+    <div class="hon" style="--dan:2">
+      <p class="lead">初日の夜は旅館の大広間で宴会が開かれた。○○部長の「一年間おつかれさま」の乾杯で幕を開け、会場は終始笑い声に包まれた。</p>
+      <p>目玉のビンゴ大会では、幹事が極秘に用意した景品が次々と登場。一等の「高級和牛」を引き当てた山田課長は「今年の運を全部使った」と天を仰ぎ、会場は大きな拍手に包まれた。</p>
+      <p>余興では、営業二課の有志によるものまね披露も。部長の口癖を再現した一芸に、当の部長も腹を抱えて笑っていた。</p>
+      <p>締めは恒例の一本締め。「来年もこのメンバーで」との声があちこちから上がった。二次会のカラオケは日付が変わるまで続いたという。</p>
+    </div>
+    <figure class="shashin" style="width:30%">
+      <div class="ph" data-label="宴会"></div>
+      <figcaption>乾杯の音頭をとる○○部長</figcaption>
+    </figure>
+  </div>
+
+  <!-- ═══ グルメ ═══ -->
+  <div class="kiji kb kl" style="grid-area:5/1/7/13">
+    <h2 class="mi mi-m">ごちそう総選挙<span class="sode">一位は名物そば</span></h2>
+    <div class="hon" style="--dan:2">
+      <p class="lead">旅行中に食べた料理の中から、参加者アンケートで「一番おいしかったもの」を選んでもらった。</p>
+      <p>栄えある一位は、初日の昼食で味わった名物そば。「つゆの香りが格別」「おかわりしたかった」との声が相次いだ。二位は大涌谷の黒たまご、三位は旅館の朝ごはんだった。</p>
+      <p>選外ながら「バスで回ってきたお菓子」に一票を投じた人もいた。旅の味は、誰と食べるかで決まるのかもしれない。</p>
+      <p>なお、土産の人気は温泉まんじゅうと寄木細工のコースター。職場の机に並ぶ日も近そうだ。</p>
+    </div>
+    <ol class="rank ami" style="padding:2mm 1.5mm">
+      <h3>ランキング</h3>
+      <li><span class="n">1</span>名物そば</li>
+      <li><span class="n">2</span>黒たまご</li>
+      <li><span class="n">3</span>朝ごはん</li>
+    </ol>
+  </div>
+
+  <!-- ═══ 参加者の声 ═══ -->
+  <div class="kiji" style="grid-area:7/11/9/25">
+    <h2 class="mi mi-m shiro">参加者の声</h2>
+    <div class="hon koe" style="--dan:2">
+      <p><b>営業一課・山田さん</b>　和牛が当たり、人生で一番の運を使いました。家族にも自慢しています。</p>
+      <p><b>営業二課・佐藤さん</b>　露天風呂から見た星空が忘れられません。また行きたい。</p>
+      <p><b>総務課・鈴木さん</b>　幹事は大変でしたが、みんなの「楽しかった」で疲れが吹き飛びました。</p>
+      <p><b>新人・田中さん</b>　先輩方と話せる貴重な機会でした。来年は幹事をやってみたいです。</p>
+      <p><b>営業一課・高橋さん</b>　黒たまごを四つ食べました。二十八年長生きする予定です。</p>
+      <p><b>経理課・伊藤さん</b>　遊覧船から見えた富士山に感動。待ち受け画面にしました。</p>
+      <p><b>営業二課・渡辺さん</b>　ものまねの練習は一か月。部長に許してもらえてほっとしています。</p>
+    </div>
+  </div>
+
+  <!-- ═══ コラム ═══ -->
+  <div class="kiji column kl ami" style="grid-area:7/1/9/11">
+    <h2 class="mi mi-m waku" style="padding:1.5mm 1mm;background:var(--paper)">湯けむり抄</h2>
+    <div class="hon" style="--dan:2">
+      <p>旅の楽しみは、行き先よりも「誰と行くか」で決まるという。▼バスの中で回ってきた一袋のお菓子、湯船で交わした何気ない会話、宴会での大笑い。どれも特別な出来事ではないが、職場の机越しでは見えない同僚の素顔がそこにあった。▼来週からはまた、いつもの仕事が始まる。それでも、あの湖の青さを思い出せば、少しだけ優しくなれる気がする。▼帰りのバスで、隣の席の後輩が「仕事のこと、また相談していいですか」と言った。旅がくれた一番の土産は、案外こういう一言なのだろう。▼幹事の皆さん、本当にお疲れさまでした。次の旅はどこへ行こうか。</p>
+    </div>
+  </div>
+
+</main>
+<footer class="footer">
+  <span>湯けむり新聞　創刊号　発行所：○○部広報係　編集人：○○</span>
+  <span>写真・投稿・ご意見は広報係まで</span>
+</footer>
+</div>
+</body>
+</html>
