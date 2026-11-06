@@ -1,0 +1,265 @@
+<!doctype html>
+<!--
+  旅行新聞テンプレート【洋風版】（A3縦・2ページ・写真多め）
+  英字新聞風: 飾り文字の題字、BREAKING NEWS の大見出し、点線の区切り、写真中心のレイアウト
+  使い方:
+   - 写真: <div class="ph" data-label="撮るもの"></div> を <img class="ph" src="img/xxx.jpg"> に置き換える
+     （枠のラベルは「何を撮ればいいか」のメモ。そのまま撮影リストとして使える）
+   - 文章: ○○ や【 】の部分を差し替える
+   - ページを減らすときは <div class="page"> ごと削除。A4にするなら @page と .page のサイズを 210mm 297mm に
+   - PDF化: node ../scripts/to-pdf.js このファイル.html 出力.pdf
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅行新聞（洋風版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:wght@700;900&family=Libre+Baskerville:wght@400;700&family=Noto+Serif+JP:wght@400;600;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+:root{
+  --ink:#151515; --paper:#fbfaf7; --muted:#555; --hl:#dfe4d9; --ph:#e4e2dc;
+  --black:"UnifrakturMaguntia",serif;
+  --display:"Playfair Display","Noto Serif JP",serif;
+  --en:"Libre Baskerville","Noto Serif JP",serif;
+  --jp:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif;
+  --pop:"Dela Gothic One","Noto Sans JP",sans-serif;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; background:#8a8a8a; }
+body{ color:var(--ink); font-family:var(--jp); font-size:9.6pt; line-height:1.78; letter-spacing:.04em;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page{ width:297mm; height:420mm; margin:0 auto; background:var(--paper); padding:10mm 13mm 9mm;
+  display:flex; flex-direction:column; gap:4mm; overflow:hidden; }
+@media screen{ .page{ margin:10mm auto; box-shadow:0 2mm 8mm rgba(0,0,0,.35);} }
+@media print{ html,body{background:none;} .page{ margin:0; box-shadow:none; page-break after:always; break-after:page; } }
+
+/* ── 上下の点線ライン ── */
+.dotline{ display:flex; align-items:center; gap:5mm; font-family:var(--en); font-size:7.5pt; letter-spacing:.4em; color:#333; }
+.dotline::before,.dotline::after{ content:""; flex:1; border-top:.35mm dotted #777; }
+
+/* ── 題字 ── */
+.masthead{ border-top:1mm solid var(--ink); border-bottom:.35mm solid var(--ink); display:flex; align-items:center; gap:6mm; padding:2mm 0 1mm; }
+.masthead .title{ font-family:var(--black); font-size:70pt; line-height:1; flex:1; white-space:nowrap; letter-spacing:.01em; }
+.masthead .ed{ font-family:var(--en); font-size:10pt; letter-spacing:.25em; line-height:1.55; text-align:center; }
+.info{ display:flex; justify-content:space-between; font-size:9pt; border-bottom:1mm solid var(--ink); padding:.8mm 1mm 1.2mm; margin-top:-4mm; }
+.info b{ font-weight:600; margin-right:3mm; }
+
+/* ── 大見出し ── */
+.banner{ text-align:center; line-height:.95; }
+.banner .big{ font-family:var(--display); font-weight:900; font-size:74pt; white-space:nowrap; letter-spacing:.02em; display:block; }
+.banner .sub{ font-family:var(--display); font-weight:900; font-size:30pt; white-space:nowrap; letter-spacing:.03em; display:block; margin-top:1.5mm; }
+.banner .jp{ font-family:var(--jp); font-weight:900; font-size:17pt; display:block; margin-top:2.5mm; letter-spacing:.12em; }
+
+/* ── 共通 ── */
+.row{ display:grid; gap:5mm; min-height:0; }
+.sep{ border-top:.35mm dotted #777; }
+h2,h3,h4{ margin:0; font-weight:900; line-height:1.3; letter-spacing:.03em; }
+h2.en{ font-family:var(--display); font-size:24pt; }
+h3{ font-size:15pt; margin-bottom:1mm; }
+h4{ font-size:11pt; }
+p{ margin:0 0 1.5mm; text-indent:1em; text-align:justify; }
+p.ni{ text-indent:0; }
+.tag{ display:inline-block; background:var(--hl); padding:0 2mm; font-size:12pt; font-weight:600; margin-bottom:1.5mm; }
+.kicker{ font-family:var(--en); font-size:8pt; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); }
+
+/* ── 写真 ── */
+.ph{ display:block; width:100%; height:100%; min-height:0; object-fit:cover; background:var(--ph); position:relative; }
+div.ph{ display:flex; align-items:center; justify-content:center; text-align:center; padding:3mm; color:#6d6a62;
+  font-family:"Noto Sans JP",sans-serif; font-size:8.5pt; font-weight:600; line-height:1.5; letter-spacing:0;
+  background-image:linear-gradient(135deg,rgba(0,0,0,.035) 25%,transparent 25%,transparent 50%,rgba(0,0,0,.035) 50%,rgba(0,0,0,.035) 75%,transparent 75%); background-size:6mm 6mm; }
+div.ph::before{ content:"📷  " attr(data-label); white-space:pre-line; }
+.cap{ font-size:8pt; color:var(--muted); line-height:1.45; margin-top:1mm; letter-spacing:.02em; }
+
+/* ── 旅程カード（写真＋時刻＋場所） ── */
+.cards{ display:grid; gap:4mm; min-height:0; }
+.card{ display:grid; grid-template-rows:1fr auto; min-height:0; }
+.card .meta{ padding-top:1.5mm; }
+.card .time{ font-family:var(--en); font-weight:700; font-size:8.5pt; background:var(--ink); color:#fff; padding:.2mm 1.8mm; margin-right:1.5mm; letter-spacing:.05em; }
+.card .place{ font-weight:900; font-size:11pt; }
+.card p{ font-size:8.6pt; line-height:1.6; margin:1mm 0 0; text-indent:0; text-align:left; letter-spacing:.02em; }
+
+/* ── 広告・囲み ── */
+.ad{ border:.4mm solid var(--ink); padding:3mm 4mm; display:flex; flex-direction:column; gap:2mm; min-height:0; }
+.ad .label{ align-self:center; background:var(--ink); color:#fff; font-family:var(--display); font-weight:900; font-size:10pt; letter-spacing:.12em; padding:.3mm 3mm; }
+.ad .head{ font-family:var(--pop); font-size:17pt; text-align:center; line-height:1.2; letter-spacing:.02em; }
+.ad .body{ display:grid; grid-template-columns:1fr 1fr; gap:3mm; flex:1; min-height:0; }
+.ad p{ font-size:8.8pt; text-indent:0; text-align:left; letter-spacing:.02em; }
+.quote{ border-top:.35mm solid var(--ink); border-bottom:.35mm solid var(--ink); padding:2.5mm 0; margin-top:2mm; text-align:center; }
+.quote q{ display:block; font-weight:900; font-size:14pt; line-height:1.5; quotes:"“" "”"; }
+.quote q::before,.quote q::after{ font-family:var(--display); font-size:22pt; line-height:0; vertical-align:-.25em; }
+.quote span{ font-size:8.5pt; color:var(--muted); }
+
+/* ── 人物紹介 ── */
+.profile{ display:grid; grid-template-columns:1fr 34mm; gap:3mm; align-items:start; }
+.profile dl{ margin:0; font-size:9.5pt; line-height:1.35; }
+.profile dt{ font-family:var(--en); font-weight:700; font-size:8.5pt; margin-top:1.8mm; }
+.profile dd{ margin:0; font-size:11pt; }
+.round{ width:34mm; height:34mm; border-radius:50%; overflow:hidden; border:.4mm solid var(--ink); }
+.round div.ph{ font-size:7.5pt; padding:4mm; }
+
+/* ── 参加者の声 ── */
+.voices{ display:grid; grid-template-columns:repeat(3,1fr); gap:3mm 4mm; }
+.voice{ display:grid; grid-template-columns:15mm 1fr; gap:2.5mm; align-items:start; }
+.voice .face{ width:15mm; height:15mm; border-radius:50%; overflow:hidden; border:.3mm solid var(--ink); }
+.voice .face div.ph::before{ content:"📷"; }
+.voice b{ display:block; font-size:8.5pt; }
+.voice p{ font-size:8.6pt; line-height:1.55; text-indent:0; margin:0; text-align:left; letter-spacing:.02em; }
+
+/* ── 数字で見る ── */
+.nums{ display:grid; grid-template-columns:repeat(2,1fr); gap:2.5mm; }
+.num{ border-top:.35mm solid var(--ink); padding-top:1mm; }
+.num .v{ font-family:var(--display); font-weight:900; font-size:24pt; line-height:1.05; }
+.num .v small{ font-family:var(--jp); font-size:10pt; margin-left:.5mm; }
+.num .k{ font-size:8.2pt; color:var(--muted); }
+
+.runhead{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1mm solid var(--ink); padding-bottom:1mm; }
+.runhead .title{ font-family:var(--black); font-size:30pt; line-height:1; }
+.runhead .pg{ font-family:var(--en); font-size:9pt; letter-spacing:.25em; }
+.dayhead{ display:flex; align-items:baseline; gap:4mm; border-bottom:.35mm solid var(--ink); padding-bottom:1mm; }
+.dayhead .en{ font-family:var(--display); font-weight:900; font-size:22pt; line-height:1; }
+.dayhead .jp{ font-weight:900; font-size:12pt; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════ 1ページ目（表）：1日目 ═════════════ -->
+<div class="page">
+  <div class="dotline">THE TONOSHO TIMES</div>
+  <header class="masthead">
+    <div class="title">The Tonosho Times</div>
+    <div class="ed">NOVEMBER<br>SPECIAL<br>EDITION</div>
+  </header>
+  <div class="info"><span><b>発行日</b>2026年12月○日</span><span><b>行き先</b>愛媛県・広島県</span><span><b>発行者</b>東庄町職員組合 ○○係</span></div>
+
+  <div class="banner">
+    <span class="big">BREAKING NEWS</span>
+    <span class="sub">55 MEMBERS HEAD TO EHIME!</span>
+    <span class="jp">東庄町職員組合、総勢55名で愛媛へ</span>
+  </div>
+
+  <div class="row" style="grid-template-columns:2fr 1fr; height:104mm">
+    <div class="ph" data-label="トップ写真（いちばん大きく使う）&#10;大山祇神社の大楠の前、または松山城天守を背に全員集合写真&#10;※横向きで、全員の顔が入るように"></div>
+    <div>
+      <h3>11月28日、いざ瀬戸内へ</h3>
+      <p>東庄町職員組合の職員旅行が11月28日から1泊2日で行われ、総勢○○名が愛媛県を訪れた。早朝4時45分に役場を出発し、羽田から空路で広島へ。瀬戸内の島々を巡りながら松山・道後温泉を目指した。</p>
+      <h3>しまなみの塩と神社</h3>
+      <p>初日は伯方の塩の工場で塩づくりの工程を見学し、「日本総鎮守」と呼ばれる大山祇神社に参拝。○○さんは「○○○○」と話し、旅の安全を祈った。夜は道後の旅館で盛大に宴会が開かれた。</p>
+      <div class="quote"><q>旅でいちばん印象に残ったひとことを、ここに大きく</q><span>――○○課 ○○さん</span></div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+  <div class="dayhead"><span class="en">DAY 1</span><span class="jp">1日目のあしあと　11月28日（土）</span></div>
+
+  <div class="cards" style="grid-template-columns:repeat(4,1fr); height:66mm">
+    <div class="card"><div class="ph" data-label="早朝の役場前&#10;バスに乗り込む様子・眠そうな顔"></div>
+      <div class="meta"><span class="time">04:45</span><span class="place">東庄町役場 出発</span><p>まだ真っ暗な早朝に集合。○○さん「○○○○」</p></div></div>
+    <div class="card"><div class="ph" data-label="羽田空港・搭乗口&#10;飛行機をバックにピース"></div>
+      <div class="meta"><span class="time">08:05</span><span class="place">羽田→広島空港</span><p>空の旅は約1時間半。窓からの景色は○○。</p></div></div>
+    <div class="card"><div class="ph" data-label="香の月の昼食&#10;料理のアップ＋食べている笑顔"></div>
+      <div class="meta"><span class="time">11:00</span><span class="place">香の月で昼食</span><p>メニューは○○。一番人気は○○。</p></div></div>
+    <div class="card"><div class="ph" data-label="伯方の塩工場&#10;塩田・製造ライン・塩の山"></div>
+      <div class="meta"><span class="time">12:50</span><span class="place">伯方の塩工場</span><p>塩田も見学。試食した○○さん「○○」</p></div></div>
+  </div>
+
+  <div class="row" style="grid-template-columns:1fr 2fr 1.25fr; flex:1">
+    <div class="card"><div class="ph" data-label="大山祇神社&#10;大楠・社殿の前で参拝する姿"></div>
+      <div class="meta"><span class="time">14:00</span><span class="place">大山祇神社</span><p>日本総鎮守で樹齢○千年の大楠に圧倒された。</p></div></div>
+    <div style="display:grid; grid-template-rows:1fr auto; gap:2mm; min-height:0">
+      <div class="ph" data-label="宴会の名場面（2枚目に大きい写真）&#10;乾杯の瞬間／余興・ゲームで盛り上がる様子"></div>
+      <div><h3 style="font-size:13pt">道後の夜、宴会場が熱狂</h3><p class="ni">18時半、道後プリンスホテルで宴会がスタート。○○委員長の乾杯で幕を開け、○○大会では○○さんが優勝。「○○○○」と喜びを語った。</p></div>
+    </div>
+    <div class="ad">
+      <span class="label">ADVERTISING</span>
+      <div class="head">愛媛みやげ<br>ベストバイ</div>
+      <div class="body"><p>参加者が選んだお土産No.1は「○○」。○○さんいわく「○○○○」。次に行く人はぜひ！</p><div class="ph" data-label="お土産の写真"></div></div>
+    </div>
+  </div>
+
+  <div class="dotline" style="border-top:1mm solid var(--ink); padding-top:1.5mm">THE TONOSHO TIMES</div>
+</div>
+
+<!-- ═════════════ 2ページ目（裏）：2日目・人・声 ═════════════ -->
+<div class="page">
+  <div class="runhead"><span class="title">The Tonosho Times</span><span class="pg">NOVEMBER SPECIAL EDITION · PAGE 2</span></div>
+
+  <div class="banner" style="margin-top:1mm">
+    <span class="sub" style="font-size:44pt">CASTLES, HAIKU &amp; CLOUDS</span>
+    <span class="jp">2日目は城と俳句と「坂の上の雲」　松山を歩き尽くす</span>
+  </div>
+
+  <div class="row" style="grid-template-columns:1fr 2fr; height:98mm">
+    <div>
+      <div class="dayhead" style="margin-bottom:2mm"><span class="en">DAY 2</span><span class="jp">11月29日（日）</span></div>
+      <h3>ロープウェイで天守へ</h3>
+      <p>2日目はホテルを8時35分に出発し、松山城へ。ロープウェイで山頂に上がると、松山の街並みと瀬戸内海が一望できた。○○さんは「○○○○」と笑顔。</p>
+      <p>昼は郷土料理の「五志喜」で○○を味わい、午後は正岡子規ゆかりの子規堂、四国八十八ヶ所の石手寺、坂の上の雲ミュージアムと、松山の歴史と文学に触れる一日となった。</p>
+    </div>
+    <div class="ph" data-label="2日目のトップ写真&#10;松山城の天守を見上げる全員、またはロープウェイの車内&#10;※青空と石垣が入ると映える"></div>
+  </div>
+
+  <div class="cards" style="grid-template-columns:repeat(4,1fr); height:70mm">
+    <div class="card"><div class="ph" data-label="五志喜の郷土料理&#10;鯛めし・五色そうめんのアップ"></div>
+      <div class="meta"><span class="time">11:00</span><span class="place">郷土料理 五志喜</span><p>名物の○○に「○○」の声。</p></div></div>
+    <div class="card"><div class="ph" data-label="子規堂&#10;正岡子規の像・句碑・坊っちゃん列車"></div>
+      <div class="meta"><span class="time">12:10</span><span class="place">子規堂</span><p>子規の暮らした家を再現。一句詠んだ人も？</p></div></div>
+    <div class="card"><div class="ph" data-label="石手寺&#10;山門（仁王門）・三重塔の前で"></div>
+      <div class="meta"><span class="time">13:00</span><span class="place">石手寺</span><p>四国八十八ヶ所の第51番札所。</p></div></div>
+    <div class="card"><div class="ph" data-label="坂の上の雲ミュージアム&#10;特徴的な建物の外観・館内の様子"></div>
+      <div class="meta"><span class="time">13:45</span><span class="place">坂の上の雲ミュージアム</span><p>小説の世界を体感。○○さん「○○」</p></div></div>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="row" style="grid-template-columns:1fr 1fr; height:68mm">
+    <div>
+      <h2 class="en" style="margin-bottom:2mm">Meet the Organizers</h2>
+      <div class="tag">幹事紹介</div>
+      <div class="profile">
+        <dl><dt>Name</dt><dd>○○ ○○</dd><dt>Section</dt><dd>○○課</dd><dt>Comment</dt><dd style="font-size:9.5pt;line-height:1.6">行き先を愛媛に決めた理由は○○。準備で一番大変だったのは○○です。</dd></dl>
+        <div class="round"><div class="ph" data-label="幹事の顔写真"></div></div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-rows:1fr auto; gap:1.5mm; min-height:0">
+      <div class="ph" data-label="旅の名場面・ハプニング&#10;移動中のバス車内、しまなみ海道の橋、道後温泉本館など"></div>
+      <div class="cap">【写真説明】○○の場面で○○する○○さん（○日○時ごろ）</div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="row" style="grid-template-columns:2.2fr 1fr; flex:1">
+    <div>
+      <h2 class="en" style="margin-bottom:2mm">Voices <span style="font-family:var(--jp);font-size:13pt">参加者の声</span></h2>
+      <div class="voices">
+        <div class="voice"><div class="face"><div class="ph"></div></div><div><b>○○課 ○○さん</b><p>一番楽しかったのは○○。</p></div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div><b>○○課 ○○さん</b><p>一番おいしかったのは○○。</p></div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div><b>○○課 ○○さん</b><p>旅の事件は○○。</p></div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div><b>○○課 ○○さん</b><p>また行きたい場所は○○。</p></div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div><b>○○課 ○○さん</b><p>おすすめのお土産は○○。</p></div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div><b>○○課 ○○さん</b><p>幹事さんへひとこと○○。</p></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:4mm;margin-top:3mm;height:37mm">
+        <div class="ph" data-label="帰りの羽田到着&#10;最後の記念写真"></div>
+        <div><h4>編集後記</h4><p class="ni">20時35分、全員無事に東庄町役場へ帰着。ご協力いただいた皆さん、ありがとうございました。○○○○。</p></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="en" style="margin-bottom:2mm;font-size:18pt">By the Numbers</h2>
+      <div class="nums">
+        <div class="num"><div class="v">55<small>名</small></div><div class="k">参加者</div></div>
+        <div class="num"><div class="v">2<small>便</small></div><div class="k">乗った飛行機</div></div>
+        <div class="num"><div class="v">00<small>か所</small></div><div class="k">見学スポット</div></div>
+        <div class="num"><div class="v">00<small>歩</small></div><div class="k">2日間で歩いた歩数</div></div>
+        <div class="num"><div class="v">00<small>杯</small></div><div class="k">宴会の乾杯</div></div>
+        <div class="num"><div class="v">00<small>個</small></div><div class="k">買ったみかん製品</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dotline" style="border-top:1mm solid var(--ink); padding-top:1.5mm">THE TONOSHO TIMES</div>
+</div>
+</body>
+</html>
