@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  広報紙「和」A3両面版（表＝職員旅行特集／裏＝新任職員紹介＋委員長挨拶・お知らせ）
+  広報紙「和」A3両面版（表＝職員旅行特集／裏＝新任職員紹介＋ごちそう四選・お知らせ。委員長挨拶は表面上段）
   ※題字（緑の箱：職員組合／広報紙／和）と「和」の名前は絶対に変更・削除しないこと
   使い方:
    - 表面は「横12マス×縦14段」の格子。記事は style="grid-area: 上/左/下+1/右+1"
@@ -168,11 +168,11 @@ figcaption::before, .cap::before{ content:"▲"; }
 .oshirase .o h3 .tag{ display:inline-block; background:#92d050; color:#111; font-family:var(--sans); font-size:8pt; padding:1mm .3mm; margin-bottom:1.5mm; letter-spacing:.1em; }
 .oshirase .o .hon{ font-size:9pt; line-height:1.65; }
 .shime{ background:#fff3a6; font-weight:700; }
-.aisatsu-k .hon{ font-size:10pt; line-height:1.8; }
-.k-photo{ width:30mm; flex:none; display:flex; flex-direction:column; gap:1.5mm; align-self:flex-start; }
+.aisatsu-k .hon{ font-size:9.6pt; line-height:1.75; }
+.k-photo{ width:23mm; flex:none; display:flex; flex-direction:column; gap:1.5mm; align-self:flex-start; }
 .k-photo .ph{ height:auto; aspect-ratio:3/4; border:.3mm solid var(--line); }
-.k-name{ font-family:var(--mi); font-size:8.5pt; text-align:center; line-height:1.4; }
-.k-name b{ display:block; font-size:12pt; font-weight:800; }
+.k-name{ font-family:var(--mi); font-size:7.5pt; text-align:center; line-height:1.4; }
+.k-name b{ display:block; font-size:10pt; font-weight:800; }
 </style>
 </head>
 <body>
@@ -200,17 +200,13 @@ figcaption::before, .cap::before{ content:"▲"; }
     </div>
 
     <!-- トップ写真 -->
-    <div class="ph" style="grid-area:1/4/6/10" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
+    <div class="ph" style="grid-area:1/5/6/10" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
 
-    <!-- ごちそう四選 -->
-    <section class="p" style="grid-area:1/1/6/4; padding:0">
-      <h2 class="mi mi-l"><small>旅の舌つづみ</small>ごちそう<span style="color:var(--red)">四</span>選</h2>
-      <div class="minis">
-        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　昼食</div></div>
-        <div class="mini"><div class="ph" data-label="伯方の塩の試食"></div><div class="cap"><b>伯方の塩</b>　工場で試食</div></div>
-        <div class="mini"><div class="ph" data-label="宴会の料理"></div><div class="cap"><b>宴会料理</b>　道後の夜</div></div>
-        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　郷土料理</div></div>
-      </div>
+    <!-- 委員長挨拶 -->
+    <section class="p waku2 aisatsu-k" style="grid-area:1/1/7/5">
+      <h2 class="mi mi-l"><small>組合員の皆さまへ</small>委員長挨拶</h2>
+      <div class="hon"><p>組合員の皆さま、日頃より組合活動にご理解とご協力をいただき、誠にありがとうございます。</p><p>このたびの職員旅行には、総勢○○名の皆さまにご参加いただきました。職場の垣根をこえて語り合い、笑い合った二日間は、私たちの絆をいっそう深めてくれたと感じています。また、新たに四名の仲間を迎えることができました。○○○○。</p><p>これからも、組合員の皆さまにとって身近で頼りになる組合を目指してまいります。今後ともよろしくお願いいたします。</p></div>
+      <div class="k-photo"><div class="ph" data-label="委員長の写真"></div><div class="k-name">執行委員長<b>○○　○○</b></div></div>
     </section>
 
     <!-- トップ記事（二日間のまとめ） -->
@@ -223,10 +219,10 @@ figcaption::before, .cap::before{ content:"▲"; }
     </section>
 
     <!-- 塩と神社 -->
-    <section class="p waku2" style="grid-area:6/1/9/5">
+    <section class="p waku2" style="grid-area:7/1/9/5">
       <h2 class="mi mi-m"><span class="ban">見学</span>塩の島と<br>日本総鎮守</h2>
       <div class="hon" style="flex:0 0 30%"><p><ruby>伯方<rt>はかた</rt></ruby>の塩の工場で塩づくりを見学し、「日本総鎮守」の<ruby>大山祇<rt>おおやまづみ</rt></ruby>神社に参拝。御神木の大楠に一同が見入った。</p></div>
-      <div class="minis" style="grid-template-columns:1fr; grid-auto-rows:1fr">
+      <div class="minis" style="grid-template-columns:1fr 1fr; grid-auto-rows:1fr">
         <div class="mini"><div class="ph" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
         <div class="mini"><div class="ph" data-label="大山祇神社・大楠"></div><div class="cap">御神木の大楠の前で</div></div>
       </div>
@@ -267,12 +263,12 @@ figcaption::before, .cap::before{ content:"▲"; }
     </section>
   </main>
 
-  <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　裏面に委員長挨拶・新任職員紹介・お知らせがあります。</div>
+  <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　裏面に新任職員紹介・お知らせがあります。</div>
 </div></div>
 
 <!-- ═════════════ 裏面：新任職員紹介＋お知らせ ═════════════ -->
 <div class="page"><div class="frame">
-  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・委員長挨拶・お知らせ</span></div>
+  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・お知らせ</span></div>
 
   <div class="ura-head">
     <div class="sec">ようこそ</div>
@@ -321,11 +317,15 @@ figcaption::before, .cap::before{ content:"▲"; }
   </main>
 
   <div class="band">
-    <!-- 委員長挨拶 -->
-    <section class="p ura aisatsu-k">
-      <h2 class="mi mi-l"><small>組合員の皆さまへ</small>委員長挨拶</h2>
-      <div class="hon"><p>組合員の皆さま、日頃より組合活動にご理解とご協力をいただき、誠にありがとうございます。</p><p>このたびの職員旅行には、総勢○○名の皆さまにご参加いただきました。職場の垣根をこえて語り合い、笑い合った二日間は、私たちの絆をいっそう深めてくれたと感じています。また、新たに四名の仲間を迎えることができました。○○○○。</p><p>これからも、組合員の皆さまにとって身近で頼りになる組合を目指してまいります。今後ともよろしくお願いいたします。</p></div>
-      <div class="k-photo"><div class="ph" data-label="委員長の写真"></div><div class="k-name">執行委員長<b>○○　○○</b></div></div>
+    <!-- ごちそう四選 -->
+    <section class="p ura">
+      <h2 class="mi mi-l"><small>旅の舌つづみ</small>ごちそう<span style="color:var(--red)">四</span>選</h2>
+      <div class="minis" style="grid-template-columns:repeat(4,1fr); grid-auto-rows:1fr">
+        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　昼食</div></div>
+        <div class="mini"><div class="ph" data-label="伯方の塩の試食"></div><div class="cap"><b>伯方の塩</b>　工場で試食</div></div>
+        <div class="mini"><div class="ph" data-label="宴会の料理"></div><div class="cap"><b>宴会料理</b>　道後の夜</div></div>
+        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　郷土料理</div></div>
+      </div>
     </section>
 
     <!-- お知らせ -->
