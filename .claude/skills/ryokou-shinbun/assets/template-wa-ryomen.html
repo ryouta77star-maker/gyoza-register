@@ -1,0 +1,353 @@
+<!doctype html>
+<!--
+  広報紙「和」A3両面版（表＝職員旅行特集／裏＝新任職員紹介＋お知らせ）
+  ※題字（緑の箱：職員組合／広報紙／和）と「和」の名前は絶対に変更・削除しないこと
+  使い方:
+   - 表面は「横12マス×縦14段」の格子。記事は style="grid-area: 上/左/下+1/右+1"
+   - 写真: <div class="ph" data-label="撮るもの"></div> を <img class="ph" src="img/xxx.jpg"> に
+   - 裏面の新任職員カードは4枚とも同じ大きさ。自己紹介文は1人150〜200字が目安
+   - 印刷: PDFの1ページ目＝表、2ページ目＝裏。プリンターで「両面・長辺とじ」を選ぶ
+   - PDF化: node ../scripts/to-pdf.js このファイル.html 出力.pdf（あふれると警告）
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>広報紙「和」A3両面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Old+Mincho:wght@400;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+:root{
+  --paper:#f2e8d3; --paper2:#ebdfc6; --ink:#33200f; --brown:#4b2e1a; --line:#5a3b24; --red:#a12a1f; --ph:#d9c9a8;
+  --mi:"Shippori Mincho B1","Zen Old Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --hon:"Zen Old Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --sans:"Noto Sans JP","Yu Gothic",sans-serif;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; background:#6e6253; }
+body{ color:var(--ink); font-family:var(--hon); font-size:9.3pt; line-height:1.75;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page{ width:297mm; height:420mm; margin:0 auto; padding:8mm;
+  background:var(--paper) radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 60%);
+  background-image:radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(rgba(90,60,30,.06) .25mm, transparent .3mm); background-size:auto, 1.3mm 1.3mm;
+  display:flex; overflow:hidden; }
+@media screen{ .page{ margin:10mm auto; box-shadow:0 2mm 8mm rgba(0,0,0,.45);} }
+@media print{ html,body{background:none;} .page{ margin:0; box-shadow:none; break-after:page; } }
+
+/* ── 外枠（二重線） ── */
+.frame{ flex:1; border:.9mm solid var(--line); outline:.3mm solid var(--line); outline-offset:-2.2mm;
+  padding:4.5mm 5mm 3mm; display:flex; flex-direction:column; gap:2.5mm; min-height:0; }
+.topstrip{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:.5mm solid var(--line); padding-bottom:1mm; font-size:8.5pt; }
+.topstrip .c{ font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.2em; }
+.topstrip i{ font-family:Georgia,serif; }
+.notes{ border-top:.5mm solid var(--line); padding-top:1mm; font-family:var(--sans); font-size:6.8pt; line-height:1.5; color:#5a4532; }
+
+/* ── 格子 ── */
+.grid{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:repeat(14,1fr); gap:3mm; }
+.grid > *{ min-width:0; min-height:0; overflow:hidden; }
+
+/* ── 記事パネル ── */
+.p{ display:flex; flex-direction:row-reverse; gap:2.5mm; padding:2.5mm; }
+.waku{ border:.35mm solid var(--line); }
+.waku2{ border:.35mm solid var(--line); outline:.25mm solid var(--line); outline-offset:-1.3mm; padding:3.5mm; }
+.ura{ background:var(--paper2); }
+
+/* 縦書き */
+.mi, .hon, .tate{ writing-mode:vertical-rl; }
+.mi{ font-family:var(--mi); font-weight:800; line-height:1.15; margin:0; flex:none; letter-spacing:.04em; }
+.mi-xxl{ font-size:40pt; letter-spacing:.06em; }
+.mi-xl{ font-size:27pt; }
+.mi-l{ font-size:20pt; }
+.mi-m{ font-size:15pt; }
+.mi small{ display:block; font-size:10.5pt; font-weight:600; letter-spacing:.08em; margin-left:1.5mm; }
+.mi .big{ font-size:1.25em; }
+.hon{ flex:1; min-width:0; height:100%; text-align:justify; overflow:hidden; }
+.hon p{ margin:0; text-indent:1em; }
+.hon p.ni{ text-indent:0; }
+rt{ font-size:.45em; font-family:var(--sans); font-weight:500; letter-spacing:0; }
+
+/* バッジ・判子 */
+.ban{ display:inline-block; background:var(--red); color:#fff; font-family:var(--mi); font-weight:800; font-size:.62em;
+  padding:1.2mm .6mm; margin-bottom:1.5mm; letter-spacing:.1em; line-height:1.1; }
+.hanko{ width:17mm; height:17mm; border:.6mm solid var(--red); border-radius:50%; color:var(--red); font-family:var(--mi); font-weight:800;
+  display:flex; align-items:center; justify-content:center; font-size:8.5pt; line-height:1.15; text-align:center; transform:rotate(-12deg); flex:none; align-self:flex-end; }
+.hanko::before{ content:""; position:absolute; }
+
+/* ── 写真 ── */
+.fig{ margin:0; display:flex; flex-direction:column; gap:1mm; min-width:0; min-height:0; flex:none; }
+.fig .ph{ flex:1; }
+.ph{ display:block; width:100%; height:100%; min-height:0; object-fit:cover; background:var(--ph); }
+div.ph{ display:flex; align-items:center; justify-content:center; text-align:center; padding:2.5mm; color:#6e5534;
+  font-family:var(--sans); font-size:8pt; font-weight:700; line-height:1.45; white-space:pre-line;
+  background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.18) 0 2.5mm, transparent 2.5mm 5mm); }
+div.ph::before{ content:"📷 " attr(data-label); }
+figcaption, .cap{ font-family:var(--sans); font-size:7.4pt; line-height:1.4; color:#4a3826; writing-mode:horizontal-tb; }
+figcaption::before, .cap::before{ content:"▲"; }
+
+/* ── 題字 ── */
+.daiji{ display:flex; flex-direction:row-reverse; gap:2mm; }
+.daiji .aisatsu{ writing-mode:vertical-rl; font-size:8.2pt; line-height:1.5; font-weight:700; flex:none; border-left:.3mm solid var(--line); padding-left:1.5mm; }
+.daiji .box{ flex:1; background:var(--brown); color:#f6ecd8; display:flex; flex-direction:column; align-items:center; padding:4mm 2mm 3mm;
+  outline:.3mm solid #f6ecd8; outline-offset:-1.6mm;
+  background-image:radial-gradient(rgba(255,255,255,.07) .4mm, transparent .45mm); background-size:2mm 2mm; }
+.daiji .title{ writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:44pt; line-height:1; letter-spacing:.08em; flex:1; display:flex; align-items:center; }
+.daiji .title .w{ border:.5mm solid #f6ecd8; padding:1.5mm .5mm; margin:1.5mm 0; }
+.daiji .kind{ font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.5em; writing-mode:vertical-rl; margin:auto 0 2mm; }
+.daiji .wa{ font-family:var(--mi); font-weight:800; font-size:70pt; line-height:1; border:.6mm solid #f6ecd8; padding:2.5mm 1.5mm; margin:0 0 4mm; }
+.daiji .tokubetsu{ font-family:var(--mi); font-weight:800; font-size:10.5pt; letter-spacing:.15em; writing-mode:vertical-rl; flex:none; margin-bottom:auto; line-height:1.35; }
+.daiji .box.midori{ background:#92d050; color:#111; outline:.35mm solid #111; outline-offset:0; border:none; background-image:none; padding:5mm 1.5mm 3mm; }
+.midori .lbl{ font-family:var(--sans); font-weight:900; font-size:12.5pt; line-height:1.35; text-align:center; letter-spacing:.12em; }
+.midori .wa2{ font-family:var(--sans); font-weight:900; font-size:74pt; line-height:1; margin:6mm 0 3mm; color:#111;
+  text-shadow:1.2mm 1.4mm 1.6mm rgba(0,0,0,.55); }
+.midori .tokubetsu{ border-top:.35mm solid #111; padding-top:2mm; margin-bottom:auto; }
+.midori .org{ color:#111; }
+.daiji .org{ font-family:var(--mi); font-weight:800; font-size:9.5pt; margin-top:2mm; letter-spacing:.1em; writing-mode:horizontal-tb; text-align:center; line-height:1.3; }
+
+/* ── 小写真の並び（ごちそう四選など） ── */
+.minis{ flex:1; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:2.5mm; min-width:0; }
+.mini{ display:flex; flex-direction:column; gap:.8mm; min-height:0; }
+.mini .ph{ flex:1; }
+.mini .cap b{ font-weight:700; }
+
+/* ── 短冊（俳句） ── */
+.tanzaku{ writing-mode:vertical-rl; background:#fbf6ea; border:.3mm solid var(--line); padding:4mm 2.5mm; font-family:var(--mi); font-weight:800;
+  font-size:13pt; letter-spacing:.15em; flex:none; box-shadow:.6mm .6mm 0 rgba(0,0,0,.12); align-self:flex-start; }
+.tanzaku small{ display:block; font-size:8pt; font-weight:600; margin-right:2mm; letter-spacing:.05em; margin-top:8mm; }
+
+/* ── 番付 ── */
+.banzuke{ flex:1; display:flex; flex-direction:column; border:.35mm solid var(--line); background:#fbf6ea; min-width:0; }
+.banzuke .h{ text-align:center; background:var(--brown); color:#f6ecd8; font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.3em; padding:.8mm 0; }
+.banzuke .cols{ flex:1; display:flex; flex-direction:row-reverse; }
+.banzuke .r{ flex:1; writing-mode:vertical-rl; border-left:.25mm solid var(--line); padding:2mm 1mm; font-family:var(--mi); font-weight:800; font-size:14pt; line-height:1.2; text-align:start; }
+.banzuke .r:last-child{ border-left:none; }
+.banzuke .r small{ display:block; font-size:7.5pt; color:var(--red); margin-left:.5mm; }
+
+/* ── 参加者の声 ── */
+.voices{ flex:1; display:flex; flex-direction:row-reverse; gap:3mm; min-width:0; }
+.voice{ flex:1; display:flex; flex-direction:column; align-items:center; gap:1.5mm; min-width:0; border-left:.25mm dotted var(--line); padding-left:2mm; }
+.voice:last-child{ border-left:none; }
+.voice .face{ width:15mm; height:15mm; border-radius:50%; overflow:hidden; border:.35mm solid var(--line); flex:none; }
+.voice .face div.ph::before{ content:"📷"; }
+.voice .tate{ flex:1; font-size:8.8pt; line-height:1.55; overflow:hidden; }
+.voice .tate b{ font-family:var(--mi); font-weight:800; display:block; margin-left:1mm; }
+
+/* ═══ 裏面（新任職員紹介＋お知らせ） ═══ */
+.ura-head{ display:flex; flex-direction:row-reverse; gap:5mm; height:70mm; flex:none; align-items:stretch; }
+.ura-head .sec{ width:22mm; background:var(--brown); color:#f6ecd8; writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:20pt;
+  display:flex; align-items:center; justify-content:center; letter-spacing:.2em; outline:.3mm solid #f6ecd8; outline-offset:-1.6mm; flex:none; }
+.ura-head .midashi{ writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:29pt; line-height:1.1; letter-spacing:.04em; margin:0; flex:none; }
+.ura-head .midashi small{ display:block; font-size:11pt; letter-spacing:.15em; margin-left:2mm; font-weight:600; }
+.ura-head .lead{ writing-mode:vertical-rl; font-size:10.3pt; line-height:1.85; flex:none; max-width:56mm; }
+.ura-head .lead p{ margin:0; text-indent:1em; }
+.ura-head .welcome{ flex:1; display:flex; align-items:center; justify-content:center; gap:10mm; }
+.ninzu{ font-family:var(--mi); font-weight:800; text-align:center; line-height:1.2; }
+.ninzu b{ display:block; font-size:54pt; color:var(--red); line-height:1; }
+.ninzu span{ font-size:13pt; letter-spacing:.2em; }
+.hanko-l{ width:27mm; height:27mm; border:.9mm solid var(--red); border-radius:50%; color:var(--red); font-family:var(--mi); font-weight:800;
+  display:flex; align-items:center; justify-content:center; font-size:15pt; line-height:1.15; text-align:center; transform:rotate(-10deg); }
+.ncards{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:4mm; }
+.nc{ border:.35mm solid var(--line); outline:.25mm solid var(--line); outline-offset:-1.3mm; padding:3.5mm; display:grid; grid-template-columns:36mm 1fr; gap:3.5mm; min-height:0; overflow:hidden; background:rgba(255,255,255,.18); }
+.nc .photo{ display:flex; flex-direction:column; gap:1.5mm; }
+.nc .photo .ph{ height:auto; aspect-ratio:3/4; border:.3mm solid var(--line); }
+.nc .no{ align-self:flex-start; background:var(--brown); color:#f6ecd8; font-family:var(--sans); font-weight:700; font-size:7pt; padding:.3mm 2mm; letter-spacing:.15em; text-align:center; }
+.nc .body{ display:flex; flex-direction:column; gap:1.2mm; min-width:0; min-height:0; }
+.nc .name{ font-family:var(--mi); font-weight:800; font-size:22pt; line-height:1.4; border-bottom:.35mm solid var(--line); padding-bottom:.3mm; }
+.nc .name rt{ font-family:var(--sans); font-size:.4em; font-weight:500; letter-spacing:.1em; }
+.nc .item{ display:grid; grid-template-columns:16mm 1fr; align-items:baseline; gap:2mm; font-size:11pt; line-height:1.4; }
+.nc .item .k{ background:#e3d6b8; font-family:var(--sans); font-weight:700; font-size:7.8pt; text-align:center; padding:.2mm 0; letter-spacing:.1em; }
+.nc .intro{ flex:1; min-height:0; border-top:.3mm dotted var(--line); padding-top:2mm; margin-top:1mm; display:flex; flex-direction:row-reverse; gap:1.8mm; }
+.nc .intro h3{ writing-mode:vertical-rl; margin:0; font-family:var(--mi); font-weight:800; font-size:9.5pt; letter-spacing:.2em; background:var(--brown); color:#f6ecd8; padding:1.8mm .5mm; align-self:flex-start; }
+.nc .intro .hon{ font-size:10.3pt; line-height:1.8; }
+.band{ height:92mm; flex:none; display:grid; grid-template-columns:2.1fr 1.5fr .75fr; gap:4mm; }
+.band > *{ min-width:0; min-height:0; overflow:hidden; }
+.oshirase{ display:flex; flex-direction:column; gap:3mm; }
+.oshirase .o{ flex:1; border:.35mm solid var(--line); background:#fbf6ea; padding:2.5mm; display:flex; flex-direction:row-reverse; gap:2mm; min-height:0; }
+.oshirase .o h3{ writing-mode:vertical-rl; margin:0; font-family:var(--mi); font-weight:800; font-size:12pt; line-height:1.2; letter-spacing:.06em; flex:none; }
+.oshirase .o h3 .tag{ display:inline-block; background:#92d050; color:#111; font-family:var(--sans); font-size:8pt; padding:1mm .3mm; margin-bottom:1.5mm; letter-spacing:.1em; }
+.oshirase .o .hon{ font-size:9pt; line-height:1.65; }
+.shime{ background:#fff3a6; font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════ 表面：職員旅行特集 ═════════════ -->
+<div class="page"><div class="frame">
+  <div class="topstrip"><span>第○号　令和八年十二月発行</span><span class="c">東庄町職員組合　広報紙「和」</span><span>職員旅行特集</span></div>
+
+  <main class="grid">
+    <!-- 題字（「和」は変更禁止） -->
+    <div class="daiji" style="grid-area:1/11/9/13">
+      <div class="aisatsu">ご参加の皆さま、二日間まことにおつかれさまでした。旅の思い出をどうぞごゆっくりお楽しみください。</div>
+      <div class="box midori">
+        <div class="lbl">職員組合</div>
+        <div class="lbl">広報紙</div>
+        <div class="wa2">和</div>
+        <div class="tokubetsu" style="writing-mode:horizontal-tb;text-align:center;font-size:10pt">職員旅行<br>特集号</div>
+        <div class="org">東庄町<br>職員組合</div>
+      </div>
+    </div>
+
+    <!-- 大見出し -->
+    <div style="grid-area:1/10/9/11; display:flex; justify-content:center">
+      <h1 class="mi mi-xxl" style="font-size:44pt">五十五名、<span style="color:var(--red)">瀬戸内</span>へ。</h1>
+    </div>
+
+    <!-- トップ写真 -->
+    <div class="ph" style="grid-area:1/4/6/10" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
+
+    <!-- ごちそう四選 -->
+    <section class="p" style="grid-area:1/1/6/4; padding:0">
+      <h2 class="mi mi-l"><small>旅の舌つづみ</small>ごちそう<span style="color:var(--red)">四</span>選</h2>
+      <div class="minis">
+        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　一日目の昼食</div></div>
+        <div class="mini"><div class="ph" data-label="伯方の塩の試食"></div><div class="cap"><b>伯方の塩</b>　工場で試食</div></div>
+        <div class="mini"><div class="ph" data-label="宴会の料理"></div><div class="cap"><b>宴会料理</b>　道後の夜</div></div>
+        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　二日目の昼食</div></div>
+      </div>
+    </section>
+
+    <!-- トップ記事（二日間のまとめ） -->
+    <section class="p" style="grid-area:6/5/9/10; padding-top:0">
+      <h2 class="mi mi-l"><small>一泊二日、愛媛・広島をめぐる</small><span class="ban">特集</span>瀬戸内の旅、満喫</h2>
+      <div class="hon">
+        <p>東庄町職員組合の職員旅行が十一月二十八日から一泊二日で行われ、総勢○○名が愛媛県を訪れた。</p>
+        <p>初日は午前四時四十五分に役場を出発し、空路で広島へ。伯方の塩の工場や大山祇神社を巡り、夜は道後温泉で宴会を楽しんだ。二日目は松山城や子規堂、石手寺などを訪れ、午後八時三十五分、全員無事に役場へ帰着した。○○さんは「○○○○」と旅を振り返った。</p>
+      </div>
+    </section>
+
+    <!-- 一日目：塩と神社 -->
+    <section class="p waku2" style="grid-area:6/1/9/5">
+      <h2 class="mi mi-m"><span class="ban">一日目</span>塩の島と<br>日本総鎮守</h2>
+      <div class="hon" style="flex:0 0 30%"><p><ruby>伯方<rt>はかた</rt></ruby>の塩の工場で塩づくりを見学し、「日本総鎮守」の<ruby>大山祇<rt>おおやまづみ</rt></ruby>神社に参拝。御神木の大楠に一同が見入った。</p></div>
+      <div class="minis" style="grid-template-columns:1fr; grid-auto-rows:1fr">
+        <div class="mini"><div class="ph" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
+        <div class="mini"><div class="ph" data-label="大山祇神社・大楠"></div><div class="cap">御神木の大楠の前で</div></div>
+      </div>
+    </section>
+
+    <!-- 宴会 -->
+    <section class="p waku" style="grid-area:9/1/12/8">
+      <h2 class="mi mi-xl"><small>道後プリンスホテルにて</small>道後の夜、<br><span style="color:var(--red)">宴</span>たけなわ。</h2>
+      <div class="hon" style="flex:0 0 26%"><p>午後六時半から宴会が開かれ、○○委員長の乾杯で幕開け。余興の○○では○○さんが大活躍し、会場は笑いに包まれた。</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="宴会の名場面（二番目に大きく）&#10;乾杯の瞬間／余興で盛り上がる様子"></div><figcaption>乾杯の音頭をとる○○委員長</figcaption></figure>
+      <div class="hanko">宴会<br>大成功</div>
+    </section>
+
+    <!-- 二日目：松山城 -->
+    <section class="p" style="grid-area:9/8/12/13; padding:0">
+      <h2 class="mi mi-xl"><small>二日目はロープウェイで</small>天守から<br>瀬戸内を望む。</h2>
+      <div class="hon" style="flex:0 0 28%"><p>二日目は松山城へ。ロープウェイで山頂に上がると、松山の街並みと瀬戸内の海が一望できた。○○さん「○○○○」</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="松山城の天守と石垣&#10;ロープウェイの車内"></div><figcaption>松山城の天守を背に（二十九日午前）</figcaption></figure>
+    </section>
+
+    <!-- 子規堂で一句 -->
+    <section class="p ura" style="grid-area:12/8/15/13">
+      <h2 class="mi mi-m"><ruby>子規堂<rt>しきどう</rt></ruby>で<br>一句</h2>
+      <div class="tanzaku">○○○○○　○○○○○○○　○○○○○<small>○○課　○○</small></div>
+      <div class="hon"><p>正岡子規ゆかりの子規堂を見学。せっかくだからと一句ひねった○○さんの作品を紹介する。</p></div>
+      <figure class="fig" style="width:30%"><div class="ph" data-label="子規堂・句碑"></div><figcaption>子規堂</figcaption></figure>
+    </section>
+
+    <!-- 二日目めぐり -->
+    <section class="p waku" style="grid-area:12/1/15/8">
+      <h2 class="mi mi-m"><span class="ban">二日目</span>寺と文学と<br>帰り道</h2>
+      <div class="hon" style="flex:0 0 22%"><p>四国八十八ヶ所の<ruby>石手寺<rt>いしてじ</rt></ruby>、坂の上の雲ミュージアムを巡り、松山空港から帰路へ。</p></div>
+      <div class="minis" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="mini"><div class="ph" data-label="石手寺・仁王門"></div><div class="cap">石手寺の仁王門</div></div>
+        <div class="mini"><div class="ph" data-label="坂の上の雲&#10;ミュージアム"></div><div class="cap">ミュージアムを見学</div></div>
+        <div class="mini"><div class="ph" data-label="帰着・最後の&#10;記念写真"></div><div class="cap">全員無事に帰着</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　裏面に新任職員紹介・お知らせがあります。</div>
+</div></div>
+
+<!-- ═════════════ 裏面：新任職員紹介＋お知らせ ═════════════ -->
+<div class="page"><div class="frame">
+  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・お知らせ</span></div>
+
+  <div class="ura-head">
+    <div class="sec">ようこそ</div>
+    <h1 class="midashi"><small>新しい仲間が加わりました</small>新任職員紹介</h1>
+    <div class="lead"><p>このたび、四名の新しい仲間が私たちの職場に加わりました。それぞれの趣味や意気込みを紹介します。見かけたら、ぜひ気軽に声をかけてください。</p></div>
+    <div class="welcome"><div class="ninzu"><b>4</b><span>名の仲間</span></div><div class="hanko-l">ようこそ<br>東庄町へ</div></div>
+  </div>
+
+  <main class="ncards">
+    <section class="nc">
+      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 1</span></div>
+      <div class="body">
+        <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
+        <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
+        <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>はじめまして、○○と申します。四月から○○課に配属となりました。休日は○○をして過ごすことが多く、最近は○○にもはまっています。まだ分からないことばかりですが、一日も早く仕事を覚え、町の皆さんのお役に立てるよう頑張ります。どうぞよろしくお願いいたします。</p></div></div>
+      </div>
+    </section>
+    <section class="nc">
+      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 2</span></div>
+      <div class="body">
+        <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
+        <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
+        <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜200字】</p></div></div>
+      </div>
+    </section>
+    <section class="nc">
+      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 3</span></div>
+      <div class="body">
+        <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
+        <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
+        <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜200字】</p></div></div>
+      </div>
+    </section>
+    <section class="nc">
+      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 4</span></div>
+      <div class="body">
+        <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
+        <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
+        <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜200字】</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="band">
+    <!-- 参加者の声（旅行） -->
+    <section class="p ura">
+      <h2 class="mi mi-m"><small>職員旅行</small>参加者の声</h2>
+      <div class="voices">
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>一番の思い出は○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>一番おいしかったのは○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>旅の事件は○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>また行きたい所は○○。</div></div>
+        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>幹事さんへ○○。</div></div>
+      </div>
+    </section>
+
+    <!-- お知らせ -->
+    <div class="oshirase">
+      <div class="o">
+        <h3><span class="tag">募集</span><br>原稿募集</h3>
+        <div class="hon"><p class="ni">広報紙「和」の原稿を募集します。テーマは自由、写真やイラストもOK。ペンネーム可、A4四ページ以内。締め切りは<span class="shime">○月○日（○）</span>。</p></div>
+      </div>
+      <div class="o">
+        <h3><span class="tag">募集</span><br>書籍・DVD</h3>
+        <div class="hon"><p class="ni">組合員が広く閲覧できる書籍・DVDを購入します。希望の作品は<span class="shime">○月○日（○）</span>までに文化委員へ。</p></div>
+      </div>
+    </div>
+
+    <!-- 編集後記 -->
+    <section class="p waku">
+      <h2 class="mi mi-m">編集後記</h2>
+      <div class="hon"><p class="ni">ご協力いただいた皆さま、ありがとうございました。次号もお楽しみに。</p></div>
+    </section>
+  </div>
+
+  <div class="notes">※掲載内容・写真・生年月日の掲載範囲は、ご本人の了承を得ています。　ご意見・写真の提供は職員組合 文化委員会まで。</div>
+</div></div>
+</body>
+</html>
