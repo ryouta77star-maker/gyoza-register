@@ -5,7 +5,7 @@
   使い方:
    - 表面は「横12マス×縦14段」の格子。記事は style="grid-area: 上/左/下+1/右+1"
    - 写真: <div class="ph" data-label="撮るもの"></div> を <img class="ph" src="img/xxx.jpg"> に
-   - 裏面の新任職員カードは4枚とも同じ大きさ。自己紹介文は1人150〜200字が目安
+   - 裏面の新任職員カードは4枚とも同じ大きさ。自己紹介文は1人150〜250字が目安
    - 印刷: PDFの1ページ目＝表、2ページ目＝裏。プリンターで「両面・長辺とじ」を選ぶ
    - PDF化: node ../scripts/to-pdf.js このファイル.html 出力.pdf（あふれると警告）
 -->
@@ -165,7 +165,7 @@ figcaption::before, .cap::before{ content:"▲"; }
 .oshirase{ display:flex; flex-direction:column; gap:3mm; }
 .oshirase .o{ flex:1; border:.35mm solid var(--line); background:#fbf6ea; padding:2.5mm; display:flex; flex-direction:row-reverse; gap:2mm; min-height:0; }
 .oshirase .o h3{ writing-mode:vertical-rl; margin:0; font-family:var(--mi); font-weight:800; font-size:12pt; line-height:1.2; letter-spacing:.06em; flex:none; }
-.oshirase .o h3 .tag{ display:inline-block; background:#92d050; color:#111; font-family:var(--sans); font-size:8pt; padding:1mm .3mm; margin-bottom:1.5mm; letter-spacing:.1em; }
+.oshirase .o h3 .tag{ display:inline-block; background:var(--red); color:#fff; font-family:var(--sans); font-size:8pt; padding:1mm .3mm; margin-bottom:1.5mm; letter-spacing:.1em; }
 .oshirase .o .hon{ font-size:9pt; line-height:1.65; }
 .shime{ background:#fff3a6; font-weight:700; }
 .aisatsu-k .hon{ font-size:9.6pt; line-height:1.75; }
@@ -187,6 +187,29 @@ figcaption::before, .cap::before{ content:"▲"; }
 .wt-info .v{ font-size:10pt; font-weight:800; letter-spacing:.08em; }
 .wt-info .y{ font-size:9pt; font-weight:800; letter-spacing:.1em; }
 .wt-info .y1{ margin-top:2.5mm; border-top:.3mm dotted rgba(246,236,216,.6); padding-top:2mm; }
+
+/* ── 裏面（改訂）：見出し右縦置き＋カード、下段に団体活動報告 ── */
+.shinnin{ flex:1; min-height:0; display:flex; flex-direction:row-reverse; gap:4mm; }
+.sh-head{ flex:none; display:flex; flex-direction:row-reverse; gap:3mm; }
+.sh-head .sec{ width:16mm; background:var(--brown); color:#f6ecd8; writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:16pt;
+  display:flex; align-items:center; justify-content:center; letter-spacing:.3em; outline:.3mm solid #f6ecd8; outline-offset:-1.4mm; }
+.sh-head .midashi{ writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:30pt; line-height:1.1; letter-spacing:.12em; margin:0; }
+.sh-head .midashi small{ display:block; font-size:11pt; letter-spacing:.2em; margin-left:2mm; font-weight:600; }
+.sh-head .lead{ writing-mode:vertical-rl; font-size:10pt; line-height:1.8; height:100%; }
+.sh-head .lead p{ margin:0; text-indent:1em; }
+.shinnin .ncards{ flex:1; min-width:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.shinnin .nc{ grid-template-columns:36mm minmax(0,1fr); }
+.frame{ min-width:0; }
+.band2{ height:104mm; flex:none; display:grid; grid-template-columns:minmax(0,3fr) minmax(0,1.15fr); gap:4mm; }
+.band2 > *{ min-width:0; min-height:0; overflow:hidden; }
+.katsudo{ display:flex; flex-direction:row-reverse; gap:3mm; border:.35mm solid var(--line); outline:.25mm solid var(--line); outline-offset:-1.3mm; padding:3.5mm; background:var(--paper2); }
+.kt-list{ flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3mm; min-width:0; }
+.kt{ display:flex; flex-direction:column; gap:1.5mm; min-height:0; border-left:.25mm dotted var(--line); padding-left:3mm; }
+.kt:last-child{ border-left:none; padding-left:0; }
+.kt-name{ margin:0; font-family:var(--mi); font-weight:800; font-size:13pt; text-align:center; background:var(--brown); color:#f6ecd8; letter-spacing:.2em; padding:.6mm 0; }
+.kt .ph{ flex:1; min-height:0; }
+.kt .hon{ writing-mode:horizontal-tb; font-size:9.3pt; line-height:1.6; flex:none; height:27mm; overflow:hidden; }
+.youbou .hon{ font-size:9.4pt; }
 </style>
 </head>
 <body>
@@ -239,14 +262,11 @@ figcaption::before, .cap::before{ content:"▲"; }
       </div>
     </section>
 
-    <!-- 塩と神社 -->
-    <section class="p waku2" style="grid-area:7/1/9/5">
-      <h2 class="mi mi-m"><span class="ban">見学</span>塩の島と<br>日本総鎮守</h2>
-      <div class="hon" style="flex:0 0 30%"><p><ruby>伯方<rt>はかた</rt></ruby>の塩の工場で塩づくりを見学し、「日本総鎮守」の<ruby>大山祇<rt>おおやまづみ</rt></ruby>神社に参拝。御神木の大楠に一同が見入った。</p></div>
-      <div class="minis" style="grid-template-columns:1fr 1fr; grid-auto-rows:1fr">
-        <div class="mini"><div class="ph" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
-        <div class="mini"><div class="ph" data-label="大山祇神社・大楠"></div><div class="cap">御神木の大楠の前で</div></div>
-      </div>
+    <!-- 要望書の提出（委員長挨拶に付随） -->
+    <section class="p waku2 youbou" style="grid-area:7/1/9/5">
+      <h2 class="mi mi-m"><span class="ban">組合</span>町へ<br>要望書を提出</h2>
+      <div class="hon"><p>○月○日、○○委員長らが○○町長に要望書を提出。職場環境の改善など○項目を要望し、町長からは「○○○○」との回答があった。</p></div>
+      <figure class="fig" style="width:34%"><div class="ph" data-label="要望書を手渡す場面&#10;（委員長と町長）"></div><figcaption>町長に要望書を手渡す○○委員長</figcaption></figure>
     </section>
 
     <!-- 宴会 -->
@@ -272,14 +292,15 @@ figcaption::before, .cap::before{ content:"▲"; }
       <figure class="fig" style="width:30%"><div class="ph" data-label="子規堂・句碑"></div><figcaption>子規堂</figcaption></figure>
     </section>
 
-    <!-- 寺と文学と帰り道 -->
+    <!-- 名所めぐり -->
     <section class="p waku" style="grid-area:12/1/15/8">
-      <h2 class="mi mi-m"><span class="ban">名所</span>寺と文学と<br>帰り道</h2>
-      <div class="hon" style="flex:0 0 22%"><p>四国八十八ヶ所の<ruby>石手寺<rt>いしてじ</rt></ruby>、坂の上の雲ミュージアムを巡り、松山空港から帰路へ。</p></div>
-      <div class="minis" style="grid-template-columns:1fr 1fr 1fr">
-        <div class="mini"><div class="ph" data-label="石手寺・仁王門"></div><div class="cap">石手寺の仁王門</div></div>
-        <div class="mini"><div class="ph" data-label="坂の上の雲&#10;ミュージアム"></div><div class="cap">ミュージアムを見学</div></div>
-        <div class="mini"><div class="ph" data-label="帰着・最後の&#10;記念写真"></div><div class="cap">全員無事に帰着</div></div>
+      <h2 class="mi mi-m"><span class="ban">名所</span>塩と社と<br>寺と文学</h2>
+      <div class="hon" style="flex:0 0 20%"><p><ruby>伯方<rt>はかた</rt></ruby>の塩の工場、日本総鎮守の<ruby>大山祇<rt>おおやまづみ</rt></ruby>神社、<ruby>石手寺<rt>いしてじ</rt></ruby>、坂の上の雲ミュージアムを巡った。</p></div>
+      <div class="minis" style="grid-template-columns:1fr 1fr 1fr 1fr">
+        <div class="mini"><div class="ph" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
+        <div class="mini"><div class="ph" data-label="大山祇神社&#10;大楠"></div><div class="cap">御神木の大楠</div></div>
+        <div class="mini"><div class="ph" data-label="石手寺&#10;仁王門"></div><div class="cap">石手寺の仁王門</div></div>
+        <div class="mini"><div class="ph" data-label="坂の上の雲&#10;ミュージアム"></div><div class="cap">ミュージアム</div></div>
       </div>
     </section>
   </main>
@@ -287,18 +308,18 @@ figcaption::before, .cap::before{ content:"▲"; }
   <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　裏面に新任職員紹介・お知らせがあります。</div>
 </div></div>
 
-<!-- ═════════════ 裏面：新任職員紹介＋お知らせ ═════════════ -->
+<!-- ═════════════ 裏面：新任職員紹介＋団体活動報告＋お知らせ ═════════════ -->
 <div class="page"><div class="frame">
-  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・お知らせ</span></div>
+  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・団体活動報告・お知らせ</span></div>
 
-  <div class="ura-head">
-    <div class="sec">ようこそ</div>
-    <h1 class="midashi"><small>新しい仲間が加わりました</small>新任職員紹介</h1>
-    <div class="lead"><p>このたび、四名の新しい仲間が私たちの職場に加わりました。それぞれの趣味や意気込みを紹介します。見かけたら、ぜひ気軽に声をかけてください。</p></div>
-    <div class="welcome"><div class="ninzu"><b>4</b><span>名の仲間</span></div><div class="hanko-l">ようこそ<br>東庄町へ</div></div>
-  </div>
-
-  <main class="ncards">
+  <!-- 新任職員紹介（見出しは右端に縦置き） -->
+  <div class="shinnin">
+    <div class="sh-head">
+      <div class="sec">ようこそ</div>
+      <h1 class="midashi"><small>新しい仲間が加わりました</small>新任職員紹介</h1>
+      <div class="lead"><p>このたび、四名の新しい仲間が加わりました。見かけたら、ぜひ気軽に声をかけてください。</p></div>
+    </div>
+    <main class="ncards">
     <section class="nc">
       <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 1</span></div>
       <div class="body">
@@ -314,7 +335,7 @@ figcaption::before, .cap::before{ content:"▲"; }
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
         <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
-        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜200字】</p></div></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜250字】</p></div></div>
       </div>
     </section>
     <section class="nc">
@@ -323,7 +344,7 @@ figcaption::before, .cap::before{ content:"▲"; }
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
         <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
-        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜200字】</p></div></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜250字】</p></div></div>
       </div>
     </section>
     <section class="nc">
@@ -332,40 +353,37 @@ figcaption::before, .cap::before{ content:"▲"; }
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
         <div class="item"><span class="k">趣　味</span><span>○○、○○</span></div>
-        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜200字】</p></div></div>
+        <div class="intro"><h3>自己紹介</h3><div class="hon"><p>【自己紹介文　150〜250字】</p></div></div>
       </div>
     </section>
   </main>
+  </div>
 
-  <div class="band">
-    <!-- ごちそう四選 -->
-    <section class="p ura">
-      <h2 class="mi mi-l"><small>旅の舌つづみ</small>ごちそう<span style="color:var(--red)">四</span>選</h2>
-      <div class="minis" style="grid-template-columns:repeat(4,1fr); grid-auto-rows:1fr">
-        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　昼食</div></div>
-        <div class="mini"><div class="ph" data-label="伯方の塩の試食"></div><div class="cap"><b>伯方の塩</b>　工場で試食</div></div>
-        <div class="mini"><div class="ph" data-label="宴会の料理"></div><div class="cap"><b>宴会料理</b>　道後の夜</div></div>
-        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　郷土料理</div></div>
+  <!-- 下段：団体活動報告＋お知らせ -->
+  <div class="band2">
+    <section class="katsudo">
+      <h2 class="mi mi-l kt-head"><small>各団体の活動から</small>団体活動報告</h2>
+      <div class="kt-list">
+        <div class="kt"><h3 class="kt-name">青麦会</h3><div class="ph" data-label="青麦会の活動写真"></div><div class="hon"><p class="ni">【活動内容・日付・結果など　六十〜九十字】</p></div></div>
+        <div class="kt"><h3 class="kt-name">野球部</h3><div class="ph" data-label="野球部の試合・練習"></div><div class="hon"><p class="ni">【大会名・結果・ひとことなど　六十〜九十字】</p></div></div>
+        <div class="kt"><h3 class="kt-name">サッカー部</h3><div class="ph" data-label="サッカー部の試合・練習"></div><div class="hon"><p class="ni">【大会名・結果・ひとことなど　六十〜九十字】</p></div></div>
       </div>
     </section>
 
-    <!-- お知らせ -->
     <div class="oshirase">
       <div class="o">
         <h3><span class="tag">募集</span><br>原稿募集</h3>
-        <div class="hon"><p class="ni">広報紙「和」の原稿を募集します。テーマは自由、写真やイラストもOK。ペンネーム可、A4四ページ以内。締め切りは<span class="shime">○月○日（○）</span>。</p></div>
+        <div class="hon"><p class="ni">広報紙「和」の原稿を募集します。テーマ自由、写真・イラストOK。締め切りは<span class="shime">○月○日（○）</span>。</p></div>
       </div>
       <div class="o">
         <h3><span class="tag">募集</span><br>書籍・DVD</h3>
-        <div class="hon"><p class="ni">組合員が広く閲覧できる書籍・DVDを購入します。希望の作品は<span class="shime">○月○日（○）</span>までに文化委員へ。</p></div>
+        <div class="hon"><p class="ni">組合員が広く閲覧できる書籍・DVDを購入します。希望は<span class="shime">○月○日（○）</span>までに文化委員へ。</p></div>
+      </div>
+      <div class="o">
+        <h3>編集後記</h3>
+        <div class="hon"><p class="ni">ご協力いただいた皆さま、ありがとうございました。次号もお楽しみに。</p></div>
       </div>
     </div>
-
-    <!-- 編集後記 -->
-    <section class="p waku">
-      <h2 class="mi mi-m">編集後記</h2>
-      <div class="hon"><p class="ni">ご協力いただいた皆さま、ありがとうございました。次号もお楽しみに。</p></div>
-    </section>
   </div>
 
   <div class="notes">※掲載内容・写真・生年月日の掲載範囲は、ご本人の了承を得ています。　ご意見・写真の提供は職員組合 文化委員会まで。</div>
