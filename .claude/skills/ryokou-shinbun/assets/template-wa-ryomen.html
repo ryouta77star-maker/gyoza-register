@@ -4,7 +4,8 @@
   ※題字（こげ茶の箱：職員組合／広報紙／和＋発行責任者・編集者・発行年月）と「和」の名前は絶対に変更・削除しないこと
   使い方:
    - 表面は「横12マス×縦14段」の格子。記事は style="grid-area: 上/左/下+1/右+1"
-   - 写真: <div class="ph" data-label="撮るもの"></div> を <img class="ph" src="img/xxx.jpg"> に
+   - 写真: 各写真枠に data-slot がある。scripts/fill-photos.js に「枠名→画像」の対応表を渡すと自動で差し替わる
+     枠名: top, enkai, matsuyama, shiki, meisho1〜4, nc1〜4（新任職員）, kt-aomugi, kt-yakyu, kt-soccer
    - 裏面の新任職員カードは4枚とも同じ大きさ。自己紹介文は1人150〜250字が目安
    - 印刷: PDFの1ページ目＝表、2ページ目＝裏。プリンターで「両面・長辺とじ」を選ぶ
    - PDF化: node ../scripts/to-pdf.js このファイル.html 出力.pdf（あふれると警告）
@@ -251,7 +252,7 @@ figcaption::before, .cap::before{ content:"▲"; }
     </div>
 
     <!-- トップ写真 -->
-    <div class="ph" style="grid-area:1/5/6/10" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
+    <div class="ph" style="grid-area:1/5/6/10" data-slot="top" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
 
 
     <!-- 委員長挨拶＋町への要望書の提出（ひとつの枠） -->
@@ -281,7 +282,7 @@ figcaption::before, .cap::before{ content:"▲"; }
     <section class="p waku" style="grid-area:9/1/12/8">
       <h2 class="mi mi-xl"><small>道後プリンスホテルにて</small>道後の夜、<br><span style="color:var(--red)">宴</span>たけなわ。</h2>
       <div class="hon" style="flex:0 0 26%"><p>午後六時半から宴会が開かれ、○○委員長の乾杯で幕開け。余興の○○では○○さんが大活躍し、会場は笑いに包まれた。</p></div>
-      <figure class="fig" style="flex:1"><div class="ph" data-label="宴会の名場面（二番目に大きく）&#10;乾杯の瞬間／余興で盛り上がる様子"></div><figcaption>乾杯の音頭をとる○○委員長</figcaption></figure>
+      <figure class="fig" style="flex:1"><div class="ph" data-slot="enkai" data-label="宴会の名場面（二番目に大きく）&#10;乾杯の瞬間／余興で盛り上がる様子"></div><figcaption>乾杯の音頭をとる○○委員長</figcaption></figure>
       <div class="hanko">宴会<br>大成功</div>
     </section>
 
@@ -289,7 +290,7 @@ figcaption::before, .cap::before{ content:"▲"; }
     <section class="p" style="grid-area:9/8/12/13; padding:0">
       <h2 class="mi mi-xl"><small>ロープウェイで山頂へ</small>天守から<br>瀬戸内を望む。</h2>
       <div class="hon" style="flex:0 0 28%"><p>松山城ではロープウェイで山頂へ。天守に上がると、松山の街並みと瀬戸内の海が一望できた。○○さん「○○○○」</p></div>
-      <figure class="fig" style="flex:1"><div class="ph" data-label="松山城の天守と石垣&#10;ロープウェイの車内"></div><figcaption>松山城の天守を背に</figcaption></figure>
+      <figure class="fig" style="flex:1"><div class="ph" data-slot="matsuyama" data-label="松山城の天守と石垣&#10;ロープウェイの車内"></div><figcaption>松山城の天守を背に</figcaption></figure>
     </section>
 
     <!-- 子規堂で一句 -->
@@ -297,7 +298,7 @@ figcaption::before, .cap::before{ content:"▲"; }
       <h2 class="mi mi-m"><ruby>子規堂<rt>しきどう</rt></ruby>で<br>一句</h2>
       <div class="tanzaku">○○○○○　○○○○○○○　○○○○○<small>○○課　○○</small></div>
       <div class="hon"><p>正岡子規ゆかりの子規堂を見学。せっかくだからと一句ひねった○○さんの作品を紹介する。</p></div>
-      <figure class="fig" style="width:30%"><div class="ph" data-label="子規堂・句碑"></div><figcaption>子規堂</figcaption></figure>
+      <figure class="fig" style="width:30%"><div class="ph" data-slot="shiki" data-label="子規堂・句碑"></div><figcaption>子規堂</figcaption></figure>
     </section>
 
     <!-- 名所めぐり -->
@@ -305,10 +306,10 @@ figcaption::before, .cap::before{ content:"▲"; }
       <h2 class="mi mi-m"><span class="ban">名所</span>塩と社と<br>寺と文学</h2>
       <div class="hon" style="flex:0 0 20%"><p><ruby>伯方<rt>はかた</rt></ruby>の塩の工場、日本総鎮守の<ruby>大山祇<rt>おおやまづみ</rt></ruby>神社、<ruby>石手寺<rt>いしてじ</rt></ruby>、坂の上の雲ミュージアムを巡った。</p></div>
       <div class="minis" style="grid-template-columns:1fr 1fr 1fr 1fr">
-        <div class="mini"><div class="ph" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
-        <div class="mini"><div class="ph" data-label="大山祇神社&#10;大楠"></div><div class="cap">御神木の大楠</div></div>
-        <div class="mini"><div class="ph" data-label="石手寺&#10;仁王門"></div><div class="cap">石手寺の仁王門</div></div>
-        <div class="mini"><div class="ph" data-label="坂の上の雲&#10;ミュージアム"></div><div class="cap">ミュージアム</div></div>
+        <div class="mini"><div class="ph" data-slot="meisho1" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
+        <div class="mini"><div class="ph" data-slot="meisho2" data-label="大山祇神社&#10;大楠"></div><div class="cap">御神木の大楠</div></div>
+        <div class="mini"><div class="ph" data-slot="meisho3" data-label="石手寺&#10;仁王門"></div><div class="cap">石手寺の仁王門</div></div>
+        <div class="mini"><div class="ph" data-slot="meisho4" data-label="坂の上の雲&#10;ミュージアム"></div><div class="cap">ミュージアム</div></div>
       </div>
     </section>
   </main>
@@ -329,7 +330,7 @@ figcaption::before, .cap::before{ content:"▲"; }
     </div>
     <main class="ncards">
     <section class="nc">
-      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 1</span></div>
+      <div class="photo"><div class="ph" data-slot="nc1" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 1</span></div>
       <div class="body">
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
@@ -338,7 +339,7 @@ figcaption::before, .cap::before{ content:"▲"; }
       </div>
     </section>
     <section class="nc">
-      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 2</span></div>
+      <div class="photo"><div class="ph" data-slot="nc2" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 2</span></div>
       <div class="body">
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
@@ -347,7 +348,7 @@ figcaption::before, .cap::before{ content:"▲"; }
       </div>
     </section>
     <section class="nc">
-      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 3</span></div>
+      <div class="photo"><div class="ph" data-slot="nc3" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 3</span></div>
       <div class="body">
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
@@ -356,7 +357,7 @@ figcaption::before, .cap::before{ content:"▲"; }
       </div>
     </section>
     <section class="nc">
-      <div class="photo"><div class="ph" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 4</span></div>
+      <div class="photo"><div class="ph" data-slot="nc4" data-label="顔写真&#10;（縦長）"></div><span class="no">NEW FACE 4</span></div>
       <div class="body">
         <div class="name"><ruby>○○<rt>○○</rt></ruby>　<ruby>○○<rt>○○</rt></ruby></div>
         <div class="item"><span class="k">生年月日</span><span>平成○年○月○日</span></div>
@@ -372,9 +373,9 @@ figcaption::before, .cap::before{ content:"▲"; }
     <section class="katsudo">
       <h2 class="mi mi-l kt-head"><small>各団体の活動から</small>団体活動報告</h2>
       <div class="kt-list">
-        <div class="kt"><h3 class="kt-name">青麦会</h3><div class="ph" data-label="青麦会の活動写真"></div><div class="hon"><p class="ni">【活動内容・日付・結果など　六十〜九十字】</p></div></div>
-        <div class="kt"><h3 class="kt-name">野球部</h3><div class="ph" data-label="野球部の試合・練習"></div><div class="hon"><p class="ni">【大会名・結果・ひとことなど　六十〜九十字】</p></div></div>
-        <div class="kt"><h3 class="kt-name">サッカー部</h3><div class="ph" data-label="サッカー部の試合・練習"></div><div class="hon"><p class="ni">【大会名・結果・ひとことなど　六十〜九十字】</p></div></div>
+        <div class="kt"><h3 class="kt-name">青麦会</h3><div class="ph" data-slot="kt-aomugi" data-label="青麦会の活動写真"></div><div class="hon"><p class="ni">【活動内容・日付・結果など　六十〜九十字】</p></div></div>
+        <div class="kt"><h3 class="kt-name">野球部</h3><div class="ph" data-slot="kt-yakyu" data-label="野球部の試合・練習"></div><div class="hon"><p class="ni">【大会名・結果・ひとことなど　六十〜九十字】</p></div></div>
+        <div class="kt"><h3 class="kt-name">サッカー部</h3><div class="ph" data-slot="kt-soccer" data-label="サッカー部の試合・練習"></div><div class="hon"><p class="ni">【大会名・結果・ひとことなど　六十〜九十字】</p></div></div>
       </div>
     </section>
 
