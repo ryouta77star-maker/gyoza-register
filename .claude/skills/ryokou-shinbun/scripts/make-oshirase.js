@@ -1,4 +1,4 @@
-// 機関紙「和」関連のお知らせ文書（Word）を作成: 原稿募集／書籍・DVD購入希望（申込書・取りまとめ表付き）
+// 機関紙「和」関連のお知らせ文書（Word）を作成: 原稿募集／書籍・DVD購入希望（申込書・取りまとめ表付き）／新任職員紹介 記入シート
 // 使い方: node make-oshirase.js 出力フォルダ　（締め切りは黄色マーカーの空欄。Wordで後から入力）
 const fs = require('fs');
 const path = require('path');
@@ -193,8 +193,47 @@ const dvd = new Document({ styles, sections: [
   ] },
 ] });
 
+
+// ════════ 3. 新任職員紹介 記入シート ════════
+function kinyu(label, content, h = 620, labelW = 2000, top = false) {
+  return new TableRow({ height: { value: h, rule: HeightRule.ATLEAST }, children: [
+    new TableCell({ width: { size: labelW, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: 'E3EFD9', color: 'auto' },
+      verticalAlign: VerticalAlign.CENTER, margins: { left: 120, right: 120 }, children: [p(t(label, { bold: true }), { align: AlignmentType.DISTRIBUTE, after: 0 })] }),
+    new TableCell({ width: { size: W - labelW, type: WidthType.DXA }, verticalAlign: top ? VerticalAlign.TOP : VerticalAlign.CENTER, margins: { top: 60, bottom: 60, left: 160, right: 120 },
+      children: content.map((c) => p(c, { after: 0 })) }),
+  ] });
+}
+const box = '□';
+const shinnin = new Document({ styles, sections: [{ properties: { page }, children: [
+  header('新任職員紹介　記入シート', '新任職員の皆さまへ　広報紙「和」掲載用'),
+  blank(12),
+  p(t('ようこそ！ 職員組合の広報紙「和」で、新しく加わった皆さんを紹介させてください。下の欄にご記入のうえ、顔写真と一緒にご提出をお願いします。'), { indent: { firstLine: 220 } }),
+  p([t('提出期限：'), DEADLINE({ size: 22 }), t('　　提出先：'), t('　　　　　　　　　　', { hl: 'yellow' })], { before: 60, after: 160 }),
+  new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
+    borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
+    rows: [
+      kinyu('ふりがな', [[t('')]], 480),
+      kinyu('氏名', [[t('')]], 760),
+      kinyu('生年月日', [[t('昭和・平成・令和　　　年　　　月　　　日')],
+        [t(`掲載の範囲：　${box} すべて載せてよい　　${box} 月日のみ　　${box} 載せない`, { size: 19, color: '444444' })]], 900),
+      kinyu('趣味', [[t('')]], 760),
+      kinyu('自己紹介文', [[t('（200〜250字程度。配属先、出身、学生時代のこと、休日の過ごし方、意気込みなど自由に）', { size: 18, color: '666666' })],
+      ], 4300, 2000, true),
+      kinyu('顔写真', [[t(`${box} データで送る（スマホ写真でOK・胸から上・縦向き）　${box} 撮影してほしい`, { size: 20 })]], 640),
+    ] }),
+  blank(10),
+  kakomi([
+    p(t('掲載について', { bold: true, color: '2F7A3C', size: 22 }), { after: 60 }),
+    p(t('ご記入いただいた内容と写真は、広報紙「和」に掲載し、組合員に配布します。掲載前に内容を確認していただくこともできます。'), { after: 120 }),
+    p([t(`${box} 上記の内容と写真を広報紙「和」に掲載することに同意します。`, { bold: true })], { after: 120 }),
+    p(t('署名：　　　　　　　　　　　　　　'), { align: AlignmentType.RIGHT, after: 0 }),
+  ]),
+  footer('職員組合　文化委員会'),
+] }] });
+
 (async () => {
   fs.writeFileSync(path.join(OUT, '機関紙「和」原稿募集のお知らせ.docx'), await Packer.toBuffer(genkou));
   fs.writeFileSync(path.join(OUT, '書籍・DVD購入希望のお知らせ（申込書・取りまとめ表付き）.docx'), await Packer.toBuffer(dvd));
+  fs.writeFileSync(path.join(OUT, '新任職員紹介　記入シート.docx'), await Packer.toBuffer(shinnin));
   console.log('done');
 })();

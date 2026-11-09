@@ -80,10 +80,11 @@ description: 職場旅行・社員旅行・研修旅行・慰安旅行などの�
 - `references/kiji-menu.md` … 記事メニューと取材テンプレート
 - `references/style-guide.md` … 新聞の文章の型、見出しのコツ、校正チェックリスト
 - `assets/template-honkaku.html` … 本格版（縦書き・段組み）の新聞ひな形
+- `assets/template-shinnin.html` … 広報紙「和」新任職員紹介ページ（瓦版デザイン・4名・カード型）
 - `assets/template-kawaraban.html` … 瓦版（和風・縦書き・写真多め・2ページ）の新聞ひな形
 - `assets/template-western.html` … 洋風版（英字新聞風・写真多め・2ページ）の新聞ひな形
 - `assets/template.html` … カジュアル版（横書き）の新聞ひな形
 - `references/satsuei-guide.md` … 撮影プランの作り方
-- `scripts/make-oshirase.js` … 機関紙「和」の原稿募集・書籍DVD購入希望のお知らせ（Word）を作る
+- `scripts/make-oshirase.js` … 機関紙「和」の原稿募集・書籍DVD購入希望・新任職員紹介記入シート（Word）を作る
 - `scripts/to-pdf.js` … HTML→PDF/PNG変換（Playwright使用）
 - `memory.md` … このユーザー専用の記録（育てるほど充実）
