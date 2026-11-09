@@ -1,4 +1,4 @@
-// 機関紙「和」関連のお知らせ文書（Word）を作成: 原稿募集／書籍・DVD購入希望（申込書・取りまとめ表付き）／新任職員紹介 記入シート
+// 広報紙「和」関連のお知らせ文書（Word）を作成: 原稿募集／書籍・DVD購入希望（申込書・取りまとめ表付き）／新任職員紹介 記入シート
 // 使い方: node make-oshirase.js 出力フォルダ　（締め切りは黄色マーカーの空欄。Wordで後から入力）
 const fs = require('fs');
 const path = require('path');
@@ -88,9 +88,9 @@ const styles = { default: { document: { run: { font: FONT, size: 22 } } } };
 
 // ════════ 1. 原稿募集 ════════
 const genkou = new Document({ styles, sections: [{ properties: { page }, children: [
-  header('機関紙「和」の原稿を募集します！', '組合員の皆さまへ'),
+  header('広報紙「和」の原稿を募集します！', '組合員の皆さまへ'),
   blank(14),
-  p([t('いつも機関紙「和」をご愛読いただき、ありがとうございます。'), ]),
+  p([t('いつも広報紙「和」をご愛読いただき、ありがとうございます。'), ]),
   p([t('今号も、組合員の皆さまからの原稿を募集します。趣味のこと、最近うれしかったこと、おすすめのお店や本など、テーマは自由です。お気軽にご寄稿ください。')], { after: 200 }),
   koumoku([
     ['内容', [t('自由（趣味、雑記など好きなテーマ）')]],
@@ -232,7 +232,7 @@ const shinnin = new Document({ styles, sections: [{ properties: { page }, childr
 ] }] });
 
 (async () => {
-  fs.writeFileSync(path.join(OUT, '機関紙「和」原稿募集のお知らせ.docx'), await Packer.toBuffer(genkou));
+  fs.writeFileSync(path.join(OUT, '広報紙「和」原稿募集のお知らせ.docx'), await Packer.toBuffer(genkou));
   fs.writeFileSync(path.join(OUT, '書籍・DVD購入希望のお知らせ（申込書・取りまとめ表付き）.docx'), await Packer.toBuffer(dvd));
   fs.writeFileSync(path.join(OUT, '新任職員紹介　記入シート.docx'), await Packer.toBuffer(shinnin));
   console.log('done');
