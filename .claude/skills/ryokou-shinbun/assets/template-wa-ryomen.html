@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   広報紙「和」A3両面版（表＝職員旅行特集／裏＝新任職員紹介＋ごちそう四選・お知らせ。委員長挨拶は表面上段）
-  ※題字（緑の箱：職員組合／広報紙／和）と「和」の名前は絶対に変更・削除しないこと
+  ※題字（こげ茶の箱：職員組合／広報紙／和＋発行責任者・編集者・発行年月）と「和」の名前は絶対に変更・削除しないこと
   使い方:
    - 表面は「横12マス×縦14段」の格子。記事は style="grid-area: 上/左/下+1/右+1"
    - 写真: <div class="ph" data-label="撮るもの"></div> を <img class="ph" src="img/xxx.jpg"> に
@@ -173,6 +173,20 @@ figcaption::before, .cap::before{ content:"▲"; }
 .k-photo .ph{ height:auto; aspect-ratio:3/4; border:.3mm solid var(--line); }
 .k-name{ font-family:var(--mi); font-size:7.5pt; text-align:center; line-height:1.4; }
 .k-name b{ display:block; font-size:10pt; font-weight:800; }
+
+/* ── 題字（瓦版デザインに統一：こげ茶×生成り） ── */
+.daiji .box.wa-title{ background:var(--brown); color:#f6ecd8; outline:.3mm solid #f6ecd8; outline-offset:-1.6mm; padding:6mm 2mm 5mm;
+  background-image:radial-gradient(rgba(255,255,255,.07) .4mm, transparent .45mm); background-size:2mm 2mm; justify-content:flex-start; }
+.wt-lbl{ font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.35em; line-height:1.5; text-align:center; padding-left:.35em; }
+.wt-wa{ font-family:var(--mi); font-weight:800; font-size:60pt; line-height:1; margin:4mm 0 4mm; padding:2mm 2mm 2.5mm;
+  border:.5mm solid #f6ecd8; outline:.25mm solid #f6ecd8; outline-offset:.9mm; }
+.wt-toku{ writing-mode:vertical-rl; font-family:var(--mi); font-weight:800; font-size:15pt; letter-spacing:.45em; margin:auto 0; padding:2mm 0; border-left:.3mm solid rgba(246,236,216,.5); border-right:.3mm solid rgba(246,236,216,.5); padding:3mm 2mm; }
+.wt-info{ width:100%; border-top:.3mm solid rgba(246,236,216,.7); padding-top:3mm; margin-top:0; text-align:center; font-family:var(--mi); line-height:1.45; }
+.wt-info .k{ font-size:7.8pt; letter-spacing:.15em; opacity:.85; margin-top:1.6mm; }
+.wt-info .k:first-child{ margin-top:0; }
+.wt-info .v{ font-size:10pt; font-weight:800; letter-spacing:.08em; }
+.wt-info .y{ font-size:9pt; font-weight:800; letter-spacing:.1em; }
+.wt-info .y1{ margin-top:2.5mm; border-top:.3mm dotted rgba(246,236,216,.6); padding-top:2mm; }
 </style>
 </head>
 <body>
@@ -185,12 +199,20 @@ figcaption::before, .cap::before{ content:"▲"; }
     <!-- 題字（「和」は変更禁止） -->
     <div class="daiji" style="grid-area:1/11/9/13">
       <div class="aisatsu">ご参加の皆さま、二日間まことにおつかれさまでした。旅の思い出をどうぞごゆっくりお楽しみください。</div>
-      <div class="box midori">
-        <div class="lbl">職員組合</div>
-        <div class="lbl">広報紙</div>
-        <div class="wa2">和</div>
-        <div class="tokubetsu" style="writing-mode:horizontal-tb;text-align:center;font-size:10pt">職員旅行<br>特集号</div>
-        <div class="org">東庄町<br>職員組合</div>
+      <div class="box wa-title">
+        <div class="wt-lbl">職員組合</div>
+        <div class="wt-lbl">広報紙</div>
+        <div class="wt-wa">和</div>
+        <div class="wt-toku">職員旅行特集号</div>
+        <div class="wt-info">
+          <div class="k">発行責任者</div>
+          <div class="v">○○　○○</div>
+          <div class="k">編集者</div>
+          <div class="v">○○　○○</div>
+          <div class="v">○○　○○</div>
+          <div class="y y1">2026年</div>
+          <div class="y">○月発行</div>
+        </div>
       </div>
     </div>
 
