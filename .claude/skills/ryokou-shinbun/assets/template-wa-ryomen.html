@@ -210,6 +210,14 @@ figcaption::before, .cap::before{ content:"▲"; }
 .kt .ph{ flex:1; min-height:0; }
 .kt .hon{ writing-mode:horizontal-tb; font-size:9.3pt; line-height:1.6; flex:none; height:27mm; overflow:hidden; }
 .youbou .hon{ font-size:9.4pt; }
+
+/* ── 委員長挨拶＋要望書（ひとつの枠） ── */
+.kumiai{ display:flex; flex-direction:column; gap:3mm; min-height:0; overflow:hidden; }
+.ku-part{ display:flex; flex-direction:row-reverse; gap:3mm; min-height:0; }
+.ku-aisatsu{ flex:1.7; }
+.ku-youbou{ flex:1; border-top:.35mm dashed var(--line); padding-top:3mm; }
+.ku-part .hon{ font-size:9.8pt; line-height:1.8; }
+.ku-sign{ flex:none; text-align:left; font-family:var(--mi); font-weight:800; font-size:10pt; letter-spacing:.1em; }
 </style>
 </head>
 <body>
@@ -246,11 +254,18 @@ figcaption::before, .cap::before{ content:"▲"; }
     <!-- トップ写真 -->
     <div class="ph" style="grid-area:1/5/6/10" data-label="トップ写真（いちばん大きく）&#10;大山祇神社か松山城で全員の集合写真&#10;※横向き・全員の顔が入るように"></div>
 
-    <!-- 委員長挨拶 -->
-    <section class="p waku2 aisatsu-k" style="grid-area:1/1/7/5">
-      <h2 class="mi mi-l"><small>組合員の皆さまへ</small>委員長挨拶</h2>
-      <div class="hon"><p>組合員の皆さま、日頃より組合活動にご理解とご協力をいただき、誠にありがとうございます。</p><p>このたびの職員旅行には、総勢○○名の皆さまにご参加いただきました。職場の垣根をこえて語り合い、笑い合った二日間は、私たちの絆をいっそう深めてくれたと感じています。また、新たに四名の仲間を迎えることができました。○○○○。</p><p>これからも、組合員の皆さまにとって身近で頼りになる組合を目指してまいります。今後ともよろしくお願いいたします。</p></div>
-      <div class="k-photo"><div class="ph" data-label="委員長の写真"></div><div class="k-name">執行委員長<b>○○　○○</b></div></div>
+
+    <!-- 委員長挨拶＋町への要望書の提出（ひとつの枠） -->
+    <section class="waku2 kumiai" style="grid-area:1/1/9/5">
+      <div class="ku-part ku-aisatsu">
+        <h2 class="mi mi-l"><small>組合員の皆さまへ</small>委員長挨拶</h2>
+        <div class="hon"><p>組合員の皆さま、日頃より組合活動にご理解とご協力をいただき、誠にありがとうございます。</p><p>このたびの職員旅行には、総勢○○名の皆さまにご参加いただきました。職場の垣根をこえて語り合い、笑い合った二日間は、私たちの絆をいっそう深めてくれたと感じています。また、新たに四名の仲間を迎えることができました。○○○○。</p><p>これからも、組合員の皆さまにとって身近で頼りになる組合を目指してまいります。今後ともよろしくお願いいたします。</p></div>
+      </div>
+      <div class="ku-part ku-youbou">
+        <h3 class="mi mi-m"><span class="ban">組合</span>町へ要望書を提出</h3>
+        <div class="hon"><p>○月○日、○○委員長らが○○町長に要望書を提出。職場環境の改善など○項目を要望し、町長からは「○○○○」との回答があった。</p></div>
+      </div>
+      <div class="ku-sign">執行委員長　○○　○○</div>
     </section>
 
     <!-- トップ記事（二日間のまとめ） -->
@@ -262,12 +277,6 @@ figcaption::before, .cap::before{ content:"▲"; }
       </div>
     </section>
 
-    <!-- 要望書の提出（委員長挨拶に付随） -->
-    <section class="p waku2 youbou" style="grid-area:7/1/9/5">
-      <h2 class="mi mi-m"><span class="ban">組合</span>町へ<br>要望書を提出</h2>
-      <div class="hon"><p>○月○日、○○委員長らが○○町長に要望書を提出。職場環境の改善など○項目を要望し、町長からは「○○○○」との回答があった。</p></div>
-      <figure class="fig" style="width:34%"><div class="ph" data-label="要望書を手渡す場面&#10;（委員長と町長）"></div><figcaption>町長に要望書を手渡す○○委員長</figcaption></figure>
-    </section>
 
     <!-- 宴会 -->
     <section class="p waku" style="grid-area:9/1/12/8">
@@ -372,8 +381,8 @@ figcaption::before, .cap::before{ content:"▲"; }
 
     <div class="oshirase">
       <div class="o">
-        <h3><span class="tag">募集</span><br>原稿募集</h3>
-        <div class="hon"><p class="ni">広報紙「和」の原稿を募集します。テーマ自由、写真・イラストOK。締め切りは<span class="shime">○月○日（○）</span>。</p></div>
+        <h3><span class="tag">募集</span><br>機関誌「和」<br>原稿募集</h3>
+        <div class="hon"><p class="ni">機関誌「和」の原稿を募集します。テーマ自由、写真・イラストOK。締め切りは<span class="shime">○月○日（○）</span>。</p></div>
       </div>
       <div class="o">
         <h3><span class="tag">募集</span><br>書籍・DVD</h3>
