@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  広報紙「和」A3両面版（表＝職員旅行特集／裏＝新任職員紹介＋お知らせ）
+  広報紙「和」A3両面版（表＝職員旅行特集／裏＝新任職員紹介＋委員長挨拶・お知らせ）
   ※題字（緑の箱：職員組合／広報紙／和）と「和」の名前は絶対に変更・削除しないこと
   使い方:
    - 表面は「横12マス×縦14段」の格子。記事は style="grid-area: 上/左/下+1/右+1"
@@ -160,7 +160,7 @@ figcaption::before, .cap::before{ content:"▲"; }
 .nc .intro{ flex:1; min-height:0; border-top:.3mm dotted var(--line); padding-top:2mm; margin-top:1mm; display:flex; flex-direction:row-reverse; gap:1.8mm; }
 .nc .intro h3{ writing-mode:vertical-rl; margin:0; font-family:var(--mi); font-weight:800; font-size:9.5pt; letter-spacing:.2em; background:var(--brown); color:#f6ecd8; padding:1.8mm .5mm; align-self:flex-start; }
 .nc .intro .hon{ font-size:10.3pt; line-height:1.8; }
-.band{ height:92mm; flex:none; display:grid; grid-template-columns:2.1fr 1.5fr .75fr; gap:4mm; }
+.band{ height:92mm; flex:none; display:grid; grid-template-columns:2.4fr 1.3fr .7fr; gap:4mm; }
 .band > *{ min-width:0; min-height:0; overflow:hidden; }
 .oshirase{ display:flex; flex-direction:column; gap:3mm; }
 .oshirase .o{ flex:1; border:.35mm solid var(--line); background:#fbf6ea; padding:2.5mm; display:flex; flex-direction:row-reverse; gap:2mm; min-height:0; }
@@ -168,6 +168,11 @@ figcaption::before, .cap::before{ content:"▲"; }
 .oshirase .o h3 .tag{ display:inline-block; background:#92d050; color:#111; font-family:var(--sans); font-size:8pt; padding:1mm .3mm; margin-bottom:1.5mm; letter-spacing:.1em; }
 .oshirase .o .hon{ font-size:9pt; line-height:1.65; }
 .shime{ background:#fff3a6; font-weight:700; }
+.aisatsu-k .hon{ font-size:10pt; line-height:1.8; }
+.k-photo{ width:30mm; flex:none; display:flex; flex-direction:column; gap:1.5mm; align-self:flex-start; }
+.k-photo .ph{ height:auto; aspect-ratio:3/4; border:.3mm solid var(--line); }
+.k-name{ font-family:var(--mi); font-size:8.5pt; text-align:center; line-height:1.4; }
+.k-name b{ display:block; font-size:12pt; font-weight:800; }
 </style>
 </head>
 <body>
@@ -201,10 +206,10 @@ figcaption::before, .cap::before{ content:"▲"; }
     <section class="p" style="grid-area:1/1/6/4; padding:0">
       <h2 class="mi mi-l"><small>旅の舌つづみ</small>ごちそう<span style="color:var(--red)">四</span>選</h2>
       <div class="minis">
-        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　一日目の昼食</div></div>
+        <div class="mini"><div class="ph" data-label="香の月の昼食"></div><div class="cap"><b>香の月</b>　昼食</div></div>
         <div class="mini"><div class="ph" data-label="伯方の塩の試食"></div><div class="cap"><b>伯方の塩</b>　工場で試食</div></div>
         <div class="mini"><div class="ph" data-label="宴会の料理"></div><div class="cap"><b>宴会料理</b>　道後の夜</div></div>
-        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　二日目の昼食</div></div>
+        <div class="mini"><div class="ph" data-label="五志喜の郷土料理"></div><div class="cap"><b>五志喜</b>　郷土料理</div></div>
       </div>
     </section>
 
@@ -213,13 +218,13 @@ figcaption::before, .cap::before{ content:"▲"; }
       <h2 class="mi mi-l"><small>一泊二日、愛媛・広島をめぐる</small><span class="ban">特集</span>瀬戸内の旅、満喫</h2>
       <div class="hon">
         <p>東庄町職員組合の職員旅行が十一月二十八日から一泊二日で行われ、総勢○○名が愛媛県を訪れた。</p>
-        <p>初日は午前四時四十五分に役場を出発し、空路で広島へ。伯方の塩の工場や大山祇神社を巡り、夜は道後温泉で宴会を楽しんだ。二日目は松山城や子規堂、石手寺などを訪れ、午後八時三十五分、全員無事に役場へ帰着した。○○さんは「○○○○」と旅を振り返った。</p>
+        <p>午前四時四十五分に役場を出発した一行は、空路で広島へ。伯方の塩の工場や大山祇神社、道後温泉、松山城、子規堂、石手寺などを巡り、瀬戸内の景色と歴史、名物の味を存分に楽しんだ。全員無事に役場へ帰着し、○○さんは「○○○○」と旅を振り返った。</p>
       </div>
     </section>
 
-    <!-- 一日目：塩と神社 -->
+    <!-- 塩と神社 -->
     <section class="p waku2" style="grid-area:6/1/9/5">
-      <h2 class="mi mi-m"><span class="ban">一日目</span>塩の島と<br>日本総鎮守</h2>
+      <h2 class="mi mi-m"><span class="ban">見学</span>塩の島と<br>日本総鎮守</h2>
       <div class="hon" style="flex:0 0 30%"><p><ruby>伯方<rt>はかた</rt></ruby>の塩の工場で塩づくりを見学し、「日本総鎮守」の<ruby>大山祇<rt>おおやまづみ</rt></ruby>神社に参拝。御神木の大楠に一同が見入った。</p></div>
       <div class="minis" style="grid-template-columns:1fr; grid-auto-rows:1fr">
         <div class="mini"><div class="ph" data-label="伯方の塩工場"></div><div class="cap">塩づくりを見学</div></div>
@@ -235,11 +240,11 @@ figcaption::before, .cap::before{ content:"▲"; }
       <div class="hanko">宴会<br>大成功</div>
     </section>
 
-    <!-- 二日目：松山城 -->
+    <!-- 松山城 -->
     <section class="p" style="grid-area:9/8/12/13; padding:0">
-      <h2 class="mi mi-xl"><small>二日目はロープウェイで</small>天守から<br>瀬戸内を望む。</h2>
-      <div class="hon" style="flex:0 0 28%"><p>二日目は松山城へ。ロープウェイで山頂に上がると、松山の街並みと瀬戸内の海が一望できた。○○さん「○○○○」</p></div>
-      <figure class="fig" style="flex:1"><div class="ph" data-label="松山城の天守と石垣&#10;ロープウェイの車内"></div><figcaption>松山城の天守を背に（二十九日午前）</figcaption></figure>
+      <h2 class="mi mi-xl"><small>ロープウェイで山頂へ</small>天守から<br>瀬戸内を望む。</h2>
+      <div class="hon" style="flex:0 0 28%"><p>松山城ではロープウェイで山頂へ。天守に上がると、松山の街並みと瀬戸内の海が一望できた。○○さん「○○○○」</p></div>
+      <figure class="fig" style="flex:1"><div class="ph" data-label="松山城の天守と石垣&#10;ロープウェイの車内"></div><figcaption>松山城の天守を背に</figcaption></figure>
     </section>
 
     <!-- 子規堂で一句 -->
@@ -250,9 +255,9 @@ figcaption::before, .cap::before{ content:"▲"; }
       <figure class="fig" style="width:30%"><div class="ph" data-label="子規堂・句碑"></div><figcaption>子規堂</figcaption></figure>
     </section>
 
-    <!-- 二日目めぐり -->
+    <!-- 寺と文学と帰り道 -->
     <section class="p waku" style="grid-area:12/1/15/8">
-      <h2 class="mi mi-m"><span class="ban">二日目</span>寺と文学と<br>帰り道</h2>
+      <h2 class="mi mi-m"><span class="ban">名所</span>寺と文学と<br>帰り道</h2>
       <div class="hon" style="flex:0 0 22%"><p>四国八十八ヶ所の<ruby>石手寺<rt>いしてじ</rt></ruby>、坂の上の雲ミュージアムを巡り、松山空港から帰路へ。</p></div>
       <div class="minis" style="grid-template-columns:1fr 1fr 1fr">
         <div class="mini"><div class="ph" data-label="石手寺・仁王門"></div><div class="cap">石手寺の仁王門</div></div>
@@ -262,12 +267,12 @@ figcaption::before, .cap::before{ content:"▲"; }
     </section>
   </main>
 
-  <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　裏面に新任職員紹介・お知らせがあります。</div>
+  <div class="notes">※写真の掲載は本人の了承を得ています。　※記事中の時刻は旅程表による予定時刻です。　裏面に委員長挨拶・新任職員紹介・お知らせがあります。</div>
 </div></div>
 
 <!-- ═════════════ 裏面：新任職員紹介＋お知らせ ═════════════ -->
 <div class="page"><div class="frame">
-  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・お知らせ</span></div>
+  <div class="topstrip"><span>第○号　二面</span><span class="c">東庄町職員組合　広報紙「和」</span><span>新任職員紹介・委員長挨拶・お知らせ</span></div>
 
   <div class="ura-head">
     <div class="sec">ようこそ</div>
@@ -316,16 +321,11 @@ figcaption::before, .cap::before{ content:"▲"; }
   </main>
 
   <div class="band">
-    <!-- 参加者の声（旅行） -->
-    <section class="p ura">
-      <h2 class="mi mi-m"><small>職員旅行</small>参加者の声</h2>
-      <div class="voices">
-        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>一番の思い出は○○。</div></div>
-        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>一番おいしかったのは○○。</div></div>
-        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>旅の事件は○○。</div></div>
-        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>また行きたい所は○○。</div></div>
-        <div class="voice"><div class="face"><div class="ph"></div></div><div class="tate"><b>○○課　○○さん</b>幹事さんへ○○。</div></div>
-      </div>
+    <!-- 委員長挨拶 -->
+    <section class="p ura aisatsu-k">
+      <h2 class="mi mi-l"><small>組合員の皆さまへ</small>委員長挨拶</h2>
+      <div class="hon"><p>組合員の皆さま、日頃より組合活動にご理解とご協力をいただき、誠にありがとうございます。</p><p>このたびの職員旅行には、総勢○○名の皆さまにご参加いただきました。職場の垣根をこえて語り合い、笑い合った二日間は、私たちの絆をいっそう深めてくれたと感じています。また、新たに四名の仲間を迎えることができました。○○○○。</p><p>これからも、組合員の皆さまにとって身近で頼りになる組合を目指してまいります。今後ともよろしくお願いいたします。</p></div>
+      <div class="k-photo"><div class="ph" data-label="委員長の写真"></div><div class="k-name">執行委員長<b>○○　○○</b></div></div>
     </section>
 
     <!-- お知らせ -->
