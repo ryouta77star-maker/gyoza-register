@@ -84,5 +84,6 @@ description: 職場旅行・社員旅行・研修旅行・慰安旅行などの�
 - `assets/template-western.html` … 洋風版（英字新聞風・写真多め・2ページ）の新聞ひな形
 - `assets/template.html` … カジュアル版（横書き）の新聞ひな形
 - `references/satsuei-guide.md` … 撮影プランの作り方
+- `scripts/make-oshirase.js` … 機関紙「和」の原稿募集・書籍DVD購入希望のお知らせ（Word）を作る
 - `scripts/to-pdf.js` … HTML→PDF/PNG変換（Playwright使用）
 - `memory.md` … このユーザー専用の記録（育てるほど充実）

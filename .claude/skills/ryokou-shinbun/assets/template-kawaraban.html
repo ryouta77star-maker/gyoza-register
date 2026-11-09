@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>広報誌「和」</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Old+Mincho:wght@400;700;900&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Old+Mincho:wght@400;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 @page { size: 297mm 420mm; margin: 0; }
 :root{
@@ -99,6 +99,12 @@ figcaption::before, .cap::before{ content:"▲"; }
 .daiji .kind{ font-family:var(--mi); font-weight:800; font-size:12pt; letter-spacing:.5em; writing-mode:vertical-rl; margin:auto 0 2mm; }
 .daiji .wa{ font-family:var(--mi); font-weight:800; font-size:70pt; line-height:1; border:.6mm solid #f6ecd8; padding:2.5mm 1.5mm; margin:0 0 4mm; }
 .daiji .tokubetsu{ font-family:var(--mi); font-weight:800; font-size:10.5pt; letter-spacing:.15em; writing-mode:vertical-rl; flex:none; margin-bottom:auto; line-height:1.35; }
+.daiji .box.midori{ background:#92d050; color:#111; outline:.35mm solid #111; outline-offset:0; border:none; background-image:none; padding:5mm 1.5mm 3mm; }
+.midori .lbl{ font-family:var(--sans); font-weight:900; font-size:12.5pt; line-height:1.35; text-align:center; letter-spacing:.12em; }
+.midori .wa2{ font-family:var(--sans); font-weight:900; font-size:74pt; line-height:1; margin:6mm 0 3mm; color:#111;
+  text-shadow:1.2mm 1.4mm 1.6mm rgba(0,0,0,.55); }
+.midori .tokubetsu{ border-top:.35mm solid #111; padding-top:2mm; margin-bottom:auto; }
+.midori .org{ color:#111; }
 .daiji .org{ font-family:var(--mi); font-weight:800; font-size:9.5pt; margin-top:2mm; letter-spacing:.1em; writing-mode:horizontal-tb; text-align:center; line-height:1.3; }
 
 /* ── 小写真の並び（ごちそう四選など） ── */
@@ -140,10 +146,11 @@ figcaption::before, .cap::before{ content:"▲"; }
     <!-- 題字（広報誌名「和」は変更禁止） -->
     <div class="daiji" style="grid-area:1/11/9/13">
       <div class="aisatsu">ご参加の皆さま、二日間まことにおつかれさまでした。旅の思い出をどうぞごゆっくりお楽しみください。</div>
-      <div class="box">
-        <div class="kind">広報誌</div>
-        <div class="wa">和</div>
-        <div class="tokubetsu">職員旅行<br>特別号</div>
+      <div class="box midori">
+        <div class="lbl">職員組合</div>
+        <div class="lbl">広報紙</div>
+        <div class="wa2">和</div>
+        <div class="tokubetsu" style="writing-mode:horizontal-tb;text-align:center;font-size:10pt">職員旅行<br>特別号</div>
         <div class="org">東庄町<br>職員組合</div>
       </div>
     </div>
