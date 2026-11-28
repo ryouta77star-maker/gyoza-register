@@ -95,5 +95,6 @@ description: 職場旅行・社員旅行・研修旅行・慰安旅行などの�
 - `references/jisou.md` … 自走モードの手順（材料の受け取り→写真の振り分け→紙面化→PDF→通知）
 - `scripts/fill-photos.js` … 写真枠（data-slot）に画像を自動で差し替える
 - `scripts/photo-index.py` … 写真の撮影日時・向きの一覧を作る（旅程との照合用）
+- `scripts/check-crop.js` … 写真枠ごとに写真が何％切れるかを調べる（人の写真は15%以下に）
 - `scripts/to-pdf.js` … HTML→PDF/PNG変換（Playwright使用）
 - `memory.md` … このユーザー専用の記録（育てるほど充実）
