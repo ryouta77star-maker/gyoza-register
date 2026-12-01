@@ -214,7 +214,7 @@ function qList() {
     rows: Array.from({ length: half }, (_, r) => new TableRow({ children: [cell(r), cell(r + half)] })) });
 }
 function kaitou(n) {
-  return kinyu(`回答 ${n}`, [[t('質問番号（　　　）', { bold: true })], [t('')]], 1250, 2000, true);
+  return kinyu(`回答 ${n}`, [[t('質問番号（　　　）', { bold: true }), t('　※30〜40字程度', { size: 18, color: '666666' })], [t('')]], 1250, 2000, true);
 }
 const shinninKids = [
   header('新任職員紹介　回答シート', '新任職員の皆さまへ　広報紙「和」掲載用'),
@@ -237,7 +237,7 @@ const shinninKids = [
   new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
     borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
     rows: [kaitou(1), kaitou(2), kaitou(3),
-      kinyu('ひとこと', [[t('（意気込みや、職場の皆さんへのひとこと）', { size: 18, color: '666666' })]], 800, 2000, true),
+      kinyu('ひとこと', [[t('（意気込みや、職場の皆さんへのひとこと　※15字程度）', { size: 18, color: '666666' })]], 800, 2000, true),
       kinyu('顔写真', [[t('編集担当が撮影します。撮影の日程は後日調整のうえご連絡します。', { size: 20 })]], 560),
     ] }),
   blank(6),
@@ -349,14 +349,14 @@ function dantaiKids(name, hint) {
         kinyu('記入者', [[t('')]], 600),
         kinyu('活動日', [[t('令和　　年　　月　　日（　）　〜　　月　　日')]], 600),
         kinyu('活動名・大会名', [[t('')]], 760),
-        kinyu('活動内容・結果', [[t(`（例）${hint}`, { size: 18, color: '666666' })]], 3000, 2000, true),
+        kinyu('活動内容・結果', [[t(`（例）${hint}　※活動内容とひとことを合わせて60字程度`, { size: 18, color: '666666' })]], 3000, 2000, true),
         kinyu('ひとこと', [[t('（メンバーからのひとこと、新メンバー募集のお知らせなど）', { size: 18, color: '666666' })]], 1400, 2000, true),
         kinyu('写真', [[t(`${box} 活動写真を添付します（1〜3枚・横向きがおすすめ）　${box} 写真なし`, { size: 20 })]], 640),
       ] }),
     blank(10),
     kakomi([
       p(t('掲載について', { bold: true, color: '4B2E1A', size: 22 }), { after: 60 }),
-      p(t('ご記入内容は、紙面に合わせて60〜90字程度に整えて掲載します。写真に写っている方には、掲載のご了承をお取りください。'), { after: 0 }),
+      p(t('ご記入内容は、紙面に合わせて60字程度に整えて掲載します。写真に写っている方には、掲載のご了承をお取りください。'), { after: 0 }),
     ]),
     footer('職員組合　文化委員会'),
   ];
