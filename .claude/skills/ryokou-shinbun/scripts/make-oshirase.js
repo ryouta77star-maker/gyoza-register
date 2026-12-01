@@ -214,7 +214,7 @@ function qList() {
     rows: Array.from({ length: half }, (_, r) => new TableRow({ children: [cell(r), cell(r + half)] })) });
 }
 function kaitou(n) {
-  return kinyu(`回答 ${n}`, [[t('質問番号（　　　）', { bold: true }), t('　※30〜40字程度', { size: 18, color: '666666' })], [t('')]], 1250, 2000, true);
+  return kinyu(`回答 ${n}`, [[t('質問番号（　　　）', { bold: true }), t('　※20字程度', { size: 18, color: '666666' })], [t('')]], 900, 2000, true);
 }
 const shinninKids = [
   header('新任職員紹介　回答シート', '新任職員の皆さまへ　広報紙「和」掲載用'),
@@ -237,7 +237,7 @@ const shinninKids = [
   new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
     borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
     rows: [kaitou(1), kaitou(2), kaitou(3),
-      kinyu('ひとこと', [[t('（意気込みや、職場の皆さんへのひとこと　※15字程度）', { size: 18, color: '666666' })]], 800, 2000, true),
+      kinyu('自己紹介', [[t('（配属先での抱負、出身、人柄が伝わるエピソード、職場の皆さんへのメッセージなど　※100〜150字程度）', { size: 18, color: '666666' })]], 2300, 2000, true),
       kinyu('顔写真', [[t('編集担当が撮影します。撮影の日程は後日調整のうえご連絡します。', { size: 20 })]], 560),
     ] }),
   blank(6),
@@ -327,7 +327,7 @@ const iraiShinnin = new Document({ styles, sections: [
         'つきましては、お忙しいところ恐縮ですが、別紙の回答シートにご記入のうえ、ご提出くださいますようお願いいたします。メモ程度でも、編集担当で文章を整えますのでお気軽にご協力ください。',
       ],
       [
-        ['ご記入内容', ['氏名（ふりがな）、配属先、生年月日', '8つの質問から3つ選んで回答、ひとこと']],
+        ['ご記入内容', ['氏名（ふりがな）、配属先、生年月日', '8つの質問から3つ選んで回答、自己紹介（100〜150字）']],
         ['顔写真', ['編集担当が撮影します（撮影日程は後日調整のうえご連絡します）']],
         ['提出期限', [[DEADLINE({ size: 22 })]]],
         ['提出方法', ['回答シートを紙またはデータで提出', [t('提出先：　　　　　　　　　　　　', { hl: 'yellow' })]]],
