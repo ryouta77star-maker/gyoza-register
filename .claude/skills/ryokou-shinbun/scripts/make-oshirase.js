@@ -396,5 +396,8 @@ const iraiDantai = DANTAI.map(([name, hint]) => [name, new Document({ styles, se
   fs.writeFileSync(path.join(OUT, '団体活動報告　記入シート.docx'), await Packer.toBuffer(dantai));
   fs.writeFileSync(path.join(OUT, '【依頼文＋回答シート】新任職員紹介.docx'), await Packer.toBuffer(iraiShinnin));
   for (const [name, doc] of iraiDantai) fs.writeFileSync(path.join(OUT, `【依頼文＋回答シート】団体活動報告_${name}.docx`), await Packer.toBuffer(doc));
+  // 回答シートのみ（依頼文はチャットで送る運用）
+  fs.writeFileSync(path.join(OUT, '【回答シート】新任職員紹介.docx'), await Packer.toBuffer(new Document({ styles, sections: [sec(shinninKids)] })));
+  for (const [name, hint] of DANTAI) fs.writeFileSync(path.join(OUT, `【回答シート】団体活動報告_${name}.docx`), await Packer.toBuffer(new Document({ styles, sections: [sec(dantaiKids(name, hint))] })));
   console.log('done');
 })();
