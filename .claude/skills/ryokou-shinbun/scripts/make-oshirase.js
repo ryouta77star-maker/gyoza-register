@@ -204,31 +204,44 @@ function kinyu(label, content, h = 620, labelW = 2000, top = false) {
   ] });
 }
 const box = '□';
+const SHITSUMON = ['趣味', '学生時代の部活動', 'どんな性格', '長所と短所', '好きなアーティスト', '今までで一番自慢できるエピソード', '座右の銘', '休日の過ごし方'];
+const MARU = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+function qList() {
+  const half = 4, cw = (W - 400) / 2;
+  const cell = (i) => new TableCell({ width: { size: cw, type: WidthType.DXA }, borders: allBorders(none), margins: { top: 30, bottom: 30, left: 120 },
+    children: [p(t(`${box} ${MARU[i]} ${SHITSUMON[i]}`, { size: 22 }), { after: 0 })] });
+  return new Table({ width: { size: W - 400, type: WidthType.DXA }, columnWidths: [cw, cw], borders: noBorders,
+    rows: Array.from({ length: half }, (_, r) => new TableRow({ children: [cell(r), cell(r + half)] })) });
+}
+function kaitou(n) {
+  return kinyu(`回答 ${n}`, [[t('質問番号（　　　）', { bold: true })], [t('')]], 1250, 2000, true);
+}
 const shinninKids = [
   header('新任職員紹介　回答シート', '新任職員の皆さまへ　広報紙「和」掲載用'),
-  blank(12),
-  p(t('ようこそ！ 職員組合の広報紙「和」で、新しく加わった皆さんを紹介させてください。下の欄にご記入のうえ、顔写真と一緒にご提出をお願いします。'), { indent: { firstLine: 220 } }),
-  p([t('提出期限：'), DEADLINE({ size: 22 }), t('　　提出先：'), t('　　　　　　　　　　', { hl: 'yellow' })], { before: 60, after: 160 }),
+  blank(10),
+  p([t('提出期限：'), DEADLINE({ size: 22 }), t('　　提出先：'), t('　　　　　　　　　　', { hl: 'yellow' })], { before: 0, after: 80 }),
+  p(t('１．基本情報', { bold: true, size: 24, color: '4B2E1A' }), { after: 60 }),
   new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
     borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
     rows: [
-      kinyu('ふりがな', [[t('')]], 480),
-      kinyu('氏名', [[t('')]], 760),
+      kinyu('ふりがな', [[t('')]], 440),
+      kinyu('氏名', [[t('')]], 660),
+      kinyu('配属先', [[t('')]], 520),
       kinyu('生年月日', [[t('昭和・平成・令和　　　年　　　月　　　日')],
-        [t(`掲載の範囲：　${box} すべて載せてよい　　${box} 月日のみ　　${box} 載せない`, { size: 19, color: '444444' })]], 900),
-      kinyu('趣味', [[t('')]], 760),
-      kinyu('自己紹介文', [[t('（150〜250字程度。配属先、出身、学生時代のこと、休日の過ごし方、意気込みなど自由に）', { size: 18, color: '666666' })],
-      ], 4300, 2000, true),
-      kinyu('顔写真', [[t(`${box} データで送る（スマホ写真でOK・胸から上・縦向き）　${box} 撮影してほしい`, { size: 20 })]], 640),
+        [t(`掲載の範囲：　${box} すべて載せてよい　　${box} 月日のみ　　${box} 載せない`, { size: 19, color: '444444' })]], 820),
     ] }),
   blank(10),
-  kakomi([
-    p(t('掲載について', { bold: true, color: '4B2E1A', size: 22 }), { after: 60 }),
-    p(t('ご記入いただいた内容と写真は、広報紙「和」に掲載し、組合員に配布します。掲載前に内容を確認していただくこともできます。'), { after: 120 }),
-    p([t(`${box} 上記の内容と写真を広報紙「和」に掲載することに同意します。`, { bold: true })], { after: 120 }),
-    p(t('署名：　　　　　　　　　　　　　　'), { align: AlignmentType.RIGHT, after: 0 }),
-  ]),
-  footer('職員組合　文化委員会'),
+  p(t('２．質問に答えてください（3つ選んで□に✓）', { bold: true, size: 24, color: '4B2E1A' }), { after: 60 }),
+  kakomi([qList()]),
+  blank(6),
+  new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
+    borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
+    rows: [kaitou(1), kaitou(2), kaitou(3),
+      kinyu('ひとこと', [[t('（意気込みや、職場の皆さんへのひとこと）', { size: 18, color: '666666' })]], 800, 2000, true),
+      kinyu('顔写真', [[t(`${box} データで送る（スマホ写真でOK・胸から上・縦向き）　${box} 撮影してほしい`, { size: 20 })]], 560),
+    ] }),
+  blank(6),
+  p([t(`${box} 上記の内容と写真を広報紙「和」に掲載することに同意します。`, { bold: true }), t('　　署名：　　　　　　　　　　')], { after: 0 }),
 ];
 const shinnin = new Document({ styles, sections: [{ properties: { page }, children: shinninKids }] });
 
@@ -314,7 +327,7 @@ const iraiShinnin = new Document({ styles, sections: [
         'つきましては、お忙しいところ恐縮ですが、別紙の回答シートにご記入のうえ、顔写真とあわせてご提出くださいますようお願いいたします。メモ程度でも、編集担当で文章を整えますのでお気軽にご協力ください。',
       ],
       [
-        ['ご記入内容', ['氏名（ふりがな）、生年月日、趣味', '自己紹介文（150〜250字程度）']],
+        ['ご記入内容', ['氏名（ふりがな）、配属先、生年月日', '8つの質問から3つ選んで回答、ひとこと']],
         ['顔写真', ['胸から上・縦向きの写真1枚（スマホ写真で可）']],
         ['提出期限', [[DEADLINE({ size: 22 })]]],
         ['提出方法', ['回答シートを紙またはデータで提出、写真はデータで送付', [t('提出先：　　　　　　　　　　　　', { hl: 'yellow' })]]],
