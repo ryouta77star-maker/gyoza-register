@@ -388,6 +388,39 @@ const iraiDantai = DANTAI.map(([name, hint]) => [name, new Document({ styles, se
   sec(dantaiKids(name, hint)),
 ] })]);
 
+// ════════ 7. 委員長用：委員長挨拶（500〜600字）＋要望書 回答シート ════════
+const genkouYoushi = (rows) => new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W],
+  borders: { top: line(6), bottom: line(6), left: line(6), right: line(6), insideHorizontal: line(2, 'BBBBBB', BorderStyle.DOTTED), insideVertical: none },
+  rows: Array.from({ length: rows }, () => new TableRow({ height: { value: 520, rule: HeightRule.EXACT }, children: [new TableCell({ width: { size: W, type: WidthType.DXA }, children: [p(t(''), { after: 0 })] })] })) });
+const iinchouKids = [
+  header('委員長挨拶　回答シート', '執行委員長さまへ　広報紙「和」掲載用'),
+  blank(8),
+  p([t('提出期限：'), DEADLINE({ size: 22 }), t('　　提出先：'), t('　　　　　　　　　　', { hl: 'yellow' })], { after: 100 }),
+  new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
+    borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
+    rows: [kinyu('お名前', [[t('執行委員長　')]], 560)] }),
+  blank(8),
+  p([t('１．委員長挨拶', { bold: true, size: 24, color: '4B2E1A' }), t('　（500〜600字程度）', { size: 20, color: '555555' })], { after: 40 }),
+  p(t('例：職員旅行の感想、新しく加わった五名の仲間への歓迎、組合活動への思い、今後の抱負など。データ（Word等）での提出も歓迎です。', { size: 18, color: '666666' }), { after: 80 }),
+  genkouYoushi(18),
+  footer('職員組合　文化委員会'),
+];
+const youbouKids = [
+  header('町への要望書提出　回答シート', '執行委員長さまへ　広報紙「和」掲載用'),
+  blank(8),
+  p(t('委員長挨拶と同じ枠の中に、要望書提出の記事（150字程度）を掲載します。箇条書きで結構です。要望書の写しを添付いただければ「主な要望」の記入は不要です。', { size: 20 }), { after: 120 }),
+  new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
+    borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
+    rows: [
+      kinyu('提出日', [[t('令和　　年　　月　　日（　）')]], 560),
+      kinyu('提出先', [[t('（例）○○町長')]], 560),
+      kinyu('出席者', [[t('（例）委員長、副委員長、書記長')]], 560),
+      kinyu('主な要望', [[t('（箇条書きでOK）', { size: 18, color: '666666' })]], 3200, 2000, true),
+      kinyu('町の回答', [[t('（町長からのひとことや回答の要点）', { size: 18, color: '666666' })]], 2000, 2000, true),
+    ] }),
+  footer('職員組合　文化委員会'),
+];
+
 (async () => {
   fs.writeFileSync(path.join(OUT, '機関誌「和」原稿募集のお知らせ.docx'), await Packer.toBuffer(genkou));
   fs.writeFileSync(path.join(OUT, '書籍・DVD購入希望のお知らせ（申込書・取りまとめ表付き）.docx'), await Packer.toBuffer(dvd));
@@ -397,6 +430,7 @@ const iraiDantai = DANTAI.map(([name, hint]) => [name, new Document({ styles, se
   fs.writeFileSync(path.join(OUT, '【依頼文＋回答シート】新任職員紹介.docx'), await Packer.toBuffer(iraiShinnin));
   for (const [name, doc] of iraiDantai) fs.writeFileSync(path.join(OUT, `【依頼文＋回答シート】団体活動報告_${name}.docx`), await Packer.toBuffer(doc));
   // 回答シートのみ（依頼文はチャットで送る運用）
+  fs.writeFileSync(path.join(OUT, '【回答シート】委員長挨拶・要望書.docx'), await Packer.toBuffer(new Document({ styles, sections: [sec(iinchouKids), sec(youbouKids)] })));
   fs.writeFileSync(path.join(OUT, '【回答シート】新任職員紹介.docx'), await Packer.toBuffer(new Document({ styles, sections: [sec(shinninKids)] })));
   for (const [name, hint] of DANTAI) fs.writeFileSync(path.join(OUT, `【回答シート】団体活動報告_${name}.docx`), await Packer.toBuffer(new Document({ styles, sections: [sec(dantaiKids(name, hint))] })));
   console.log('done');
