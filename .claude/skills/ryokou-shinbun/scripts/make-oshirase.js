@@ -204,8 +204,8 @@ function kinyu(label, content, h = 620, labelW = 2000, top = false) {
   ] });
 }
 const box = '□';
-const shinnin = new Document({ styles, sections: [{ properties: { page }, children: [
-  header('新任職員紹介　記入シート', '新任職員の皆さまへ　広報紙「和」掲載用'),
+const shinninKids = [
+  header('新任職員紹介　回答シート', '新任職員の皆さまへ　広報紙「和」掲載用'),
   blank(12),
   p(t('ようこそ！ 職員組合の広報紙「和」で、新しく加わった皆さんを紹介させてください。下の欄にご記入のうえ、顔写真と一緒にご提出をお願いします。'), { indent: { firstLine: 220 } }),
   p([t('提出期限：'), DEADLINE({ size: 22 }), t('　　提出先：'), t('　　　　　　　　　　', { hl: 'yellow' })], { before: 60, after: 160 }),
@@ -229,7 +229,8 @@ const shinnin = new Document({ styles, sections: [{ properties: { page }, childr
     p(t('署名：　　　　　　　　　　　　　　'), { align: AlignmentType.RIGHT, after: 0 }),
   ]),
   footer('職員組合　文化委員会'),
-] }] });
+];
+const shinnin = new Document({ styles, sections: [{ properties: { page }, children: shinninKids }] });
 
 // ════════ 4. 委員長用：委員長挨拶・要望書 記入シート ════════
 const lines = (n) => Array.from({ length: n }, () => [t('')]);
@@ -281,11 +282,106 @@ const dantai = new Document({ styles, sections: [{ properties: { page }, childre
   footer('広報紙「和」編集係'),
 ] }] });
 
+// ════════ 6. 裏面用：依頼文＋回答シート（新任職員／各団体） ════════
+// 1ページ目＝依頼文（そのまま印刷・メール添付できる文書）、2ページ目＝回答シート
+function irai(to, subject, body, kiRows) {
+  return [
+    p(t('令和　　年　　月　　日', { hl: 'yellow' }), { align: AlignmentType.RIGHT, after: 0 }),
+    p(t(to, { size: 24 }), { before: 120, after: 0 }),
+    p(t('東庄町職員組合　文化委員会', { size: 22 }), { align: AlignmentType.RIGHT, before: 120, after: 0 }),
+    p(t('（広報紙「和」編集担当）', { size: 20 }), { align: AlignmentType.RIGHT, after: 240 }),
+    new Paragraph({ children: [t(subject, { size: 30, bold: true })], alignment: AlignmentType.CENTER, spacing: { before: 120, after: 280 },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: '4B2E1A', space: 4 } } }),
+    ...body.map((x) => p(t(x), { indent: { firstLine: 220 }, after: 120, line: 400 })),
+    p(t('記', { size: 24, bold: true }), { align: AlignmentType.CENTER, before: 200, after: 160 }),
+    koumoku(kiRows.map(([a, b]) => [a, b.map((x) => (Array.isArray(x) ? x : [t(x)]))])),
+    p(t('以上', { size: 22 }), { align: AlignmentType.RIGHT, before: 200, after: 0 }),
+  ];
+}
+const pb = () => new Paragraph({ children: [new PageBreak()] });
+const sec = (children) => ({ properties: { page }, children });
+
+// 新任職員用
+const iraiShinnin = new Document({ styles, sections: [
+  sec([
+    header('広報紙「和」掲載のお願い', '新任職員の皆さまへ'),
+    blank(10),
+    ...irai('新任職員各位',
+      '広報紙「和」新任職員紹介への原稿ご提供のお願い',
+      [
+        'このたびは東庄町役場へのご入庁、誠におめでとうございます。職員組合を代表して、心より歓迎申し上げます。',
+        '職員組合では、組合員向けの広報紙「和」を発行しております。次号では、新しく仲間に加わった皆さまを紹介するコーナーを設けることとなりました。',
+        'つきましては、お忙しいところ恐縮ですが、別紙の回答シートにご記入のうえ、顔写真とあわせてご提出くださいますようお願いいたします。メモ程度でも、編集担当で文章を整えますのでお気軽にご協力ください。',
+      ],
+      [
+        ['ご記入内容', ['氏名（ふりがな）、生年月日、趣味', '自己紹介文（150〜250字程度）']],
+        ['顔写真', ['胸から上・縦向きの写真1枚（スマホ写真で可）']],
+        ['提出期限', [[DEADLINE({ size: 22 })]]],
+        ['提出方法', ['回答シートを紙またはデータで提出、写真はデータで送付', [t('提出先：　　　　　　　　　　　　', { hl: 'yellow' })]]],
+        ['掲載について', ['生年月日は、掲載する範囲をお選びいただけます', '掲載前に内容のご確認も可能です']],
+      ]),
+  ]),
+  { properties: { page }, children: shinninKids },
+] });
+
+function dantaiKids(name, hint) {
+  return [
+    header('団体活動報告　回答シート', `${name}の皆さまへ　広報紙「和」掲載用`),
+    blank(10),
+    p([t('提出期限：'), DEADLINE({ size: 22 }), t('　　提出先：'), t('　　　　　　　　　　', { hl: 'yellow' })], { after: 160 }),
+    new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [2000, W - 2000],
+      borders: { ...allBorders(line(6)), insideHorizontal: line(4, '999999'), insideVertical: line(4, '999999') },
+      rows: [
+        kinyu('団体名', [[t(name, { bold: true, size: 24 })]], 600),
+        kinyu('記入者', [[t('')]], 600),
+        kinyu('活動日', [[t('令和　　年　　月　　日（　）　〜　　月　　日')]], 600),
+        kinyu('活動名・大会名', [[t('')]], 760),
+        kinyu('活動内容・結果', [[t(`（例）${hint}`, { size: 18, color: '666666' })]], 3000, 2000, true),
+        kinyu('ひとこと', [[t('（メンバーからのひとこと、新メンバー募集のお知らせなど）', { size: 18, color: '666666' })]], 1400, 2000, true),
+        kinyu('写真', [[t(`${box} 活動写真を添付します（1〜3枚・横向きがおすすめ）　${box} 写真なし`, { size: 20 })]], 640),
+      ] }),
+    blank(10),
+    kakomi([
+      p(t('掲載について', { bold: true, color: '4B2E1A', size: 22 }), { after: 60 }),
+      p(t('ご記入内容は、紙面に合わせて60〜90字程度に整えて掲載します。写真に写っている方には、掲載のご了承をお取りください。'), { after: 0 }),
+    ]),
+    footer('職員組合　文化委員会'),
+  ];
+}
+const DANTAI = [
+  ['青麦会', '○月に○○を開催し、会員○名が参加。○○を楽しみました'],
+  ['野球部', '○○大会に出場し、1回戦は○対○で勝利。○○さんのホームランで盛り上がりました'],
+  ['サッカー部', '○○大会に出場し、○勝○敗。チーム一丸となって最後まで走り抜きました'],
+];
+const iraiDantai = DANTAI.map(([name, hint]) => [name, new Document({ styles, sections: [
+  sec([
+    header('広報紙「和」掲載のお願い', `${name}代表者さまへ`),
+    blank(10),
+    ...irai(`${name}　代表者　様`,
+      '広報紙「和」団体活動報告への原稿ご提供のお願い',
+      [
+        '日頃より職員組合の活動にご理解とご協力をいただき、誠にありがとうございます。',
+        `職員組合では、組合員向けの広報紙「和」を発行しております。次号の裏面では、各団体の活動を紹介する「団体活動報告」を掲載いたします。つきましては、${name}の最近の活動についてご紹介させていただきたく、原稿のご提供をお願い申し上げます。`,
+        'お忙しいところ恐縮ですが、別紙の回答シートにご記入のうえ、活動写真とあわせてご提出くださいますようお願いいたします。箇条書きやメモ程度でも、編集担当で文章を整えます。',
+      ],
+      [
+        ['ご記入内容', ['活動日、活動名・大会名、活動内容・結果、ひとこと']],
+        ['写真', ['活動の様子がわかる写真1〜3枚（横向きがおすすめ）']],
+        ['掲載の分量', ['60〜90字程度（紙面に合わせて編集担当が調整します）']],
+        ['提出期限', [[DEADLINE({ size: 22 })]]],
+        ['提出方法', ['回答シートを紙またはデータで提出、写真はデータで送付', [t('提出先：　　　　　　　　　　　　', { hl: 'yellow' })]]],
+      ]),
+  ]),
+  sec(dantaiKids(name, hint)),
+] })]);
+
 (async () => {
   fs.writeFileSync(path.join(OUT, '機関誌「和」原稿募集のお知らせ.docx'), await Packer.toBuffer(genkou));
   fs.writeFileSync(path.join(OUT, '書籍・DVD購入希望のお知らせ（申込書・取りまとめ表付き）.docx'), await Packer.toBuffer(dvd));
   fs.writeFileSync(path.join(OUT, '新任職員紹介　記入シート.docx'), await Packer.toBuffer(shinnin));
   fs.writeFileSync(path.join(OUT, '委員長挨拶・要望書提出　記入シート.docx'), await Packer.toBuffer(iinchou));
   fs.writeFileSync(path.join(OUT, '団体活動報告　記入シート.docx'), await Packer.toBuffer(dantai));
+  fs.writeFileSync(path.join(OUT, '【依頼文＋回答シート】新任職員紹介.docx'), await Packer.toBuffer(iraiShinnin));
+  for (const [name, doc] of iraiDantai) fs.writeFileSync(path.join(OUT, `【依頼文＋回答シート】団体活動報告_${name}.docx`), await Packer.toBuffer(doc));
   console.log('done');
 })();
